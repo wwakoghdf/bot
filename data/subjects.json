@@ -1,0 +1,6 @@
+[
+  {"id":"math","name":"Математика","icon":"∑","color":"#5b6cff"},
+  {"id":"russian","name":"Русский язык","icon":"А","color":"#ff6b6b"},
+  {"id":"science","name":"Окружающий мир","icon":"♧","color":"#2fbf71"},
+  {"id":"english","name":"Английский язык","icon":"A","color":"#f5a623"}
+]

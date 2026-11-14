@@ -1,0 +1,18 @@
+const $=s=>document.querySelector(s);
+let selectedSubject=null,selectedTopic=null,schoolClass=1,questions=[],index=0,answers=[],score=0;
+function state(msg,error=false){$('#status').textContent=msg||'';$('#status').style.color=error?'#c53843':'#778198'}
+async function loadSubjects(){try{state('Загрузка предметов…');const r=await fetch('/api/subjects');if(!r.ok)throw Error();const data=await r.json();$('#subjects').innerHTML=data.map(s=>`<div class="subject" data-id="${s.id}"><span class="icon" style="color:${s.color}">${s.icon}</span><b>${s.name}</b></div>`).join('');state('');document.querySelectorAll('.subject').forEach(el=>el.onclick=()=>{document.querySelectorAll('.subject').forEach(x=>x.classList.remove('active'));el.classList.add('active');selectedSubject=el.dataset.id;selectedTopic=null;$('#start').disabled=true;loadTopics()})}catch(e){state('Не удалось загрузить предметы. Обновите страницу.',true)}}
+async function loadTopics(){try{state('Загрузка тем…');schoolClass=Number($('#school-class').value);const r=await fetch(`/api/topics?subject=${encodeURIComponent(selectedSubject)}&class=${schoolClass}`);if(!r.ok)throw Error();const data=await r.json();$('#topics').innerHTML=data.length?data.map(t=>`<div class="topic" data-id="${t.id}" title="${t.description||''}">${t.name}</div>`).join(''):'<span class="muted">Для этого класса тем нет.</span>';state('');document.querySelectorAll('.topic').forEach(el=>el.onclick=()=>{document.querySelectorAll('.topic').forEach(x=>x.classList.remove('active'));el.classList.add('active');selectedTopic=el.dataset.id;$('#start').disabled=false})}catch(e){state('Не удалось загрузить темы.',true)}}
+async function startQuiz(){
+  schoolClass=Number($('#school-class').value);
+  const subjectName=document.querySelector('.subject.active b').textContent;
+  const topicName=document.querySelector('.topic.active').textContent;
+  $('#selected-subject-label').textContent=`Предмет: ${subjectName}`;
+  $('#selected-class-label').textContent=`Класс: ${schoolClass}`;
+  $('#selected-topic-label').textContent=`Тема: ${topicName}`;
+  $('#setup').classList.add('hidden');
+  $('#quiz').classList.remove('hidden');
+}
+function renderQuestion(){const q=questions[index];$('#progress').textContent=`Вопрос ${index+1} из ${questions.length}`;$('#score').textContent=`${score} баллов`;$('#bar').style.width=`${index/questions.length*100}%`;$('#question').textContent=q.text;$('#options').innerHTML=q.options.map(o=>`<button class="option">${o}</button>`).join('');$('#next').disabled=true;document.querySelectorAll('.option').forEach((el,i)=>el.onclick=()=>{document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');answers[index]={question_id:q.id,answer:q.options[i]};$('#next').disabled=false})}
+async function next(){if(index<questions.length-1){index++;renderQuestion();return}const r=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})});const data=await r.json();score=data.score;$('#quiz').classList.add('hidden');$('#result').classList.remove('hidden');$('#result-title').textContent=`Результат: ${score} из ${data.total}`;$('#result-text').textContent='Тренировка завершена!';$('#review').innerHTML=data.results.map(x=>`<p>${x.correct?'✅':'❌'} ${x.correct?'Верно':'Правильный ответ: '+x.correct_answer}</p>`).join('')}
+$('#school-class').onchange=()=>{if(selectedSubject){selectedTopic=null;$('#start').disabled=true;loadTopics()}};$('#start').onclick=()=>startQuiz().catch(()=>state('Не удалось загрузить тренировку.',true));$('#next').onclick=next;$('#back-setup').onclick=()=>{$('#quiz').classList.add('hidden');$('#setup').classList.remove('hidden')};loadSubjects();

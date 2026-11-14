@@ -1,0 +1,6 @@
+{
+  "math":[{"id":"arithmetic","name":"Счёт и вычисления","description":"Действия с числами","classes":[1,2,3,4]},{"id":"fractions","name":"Дроби","description":"Обыкновенные и десятичные дроби","classes":[5,6,7,8,9,10,11]}],
+  "russian":[{"id":"grammar","name":"Грамматика","description":"Части речи и правила","classes":[1,2,3,4,5,6,7]},{"id":"spelling","name":"Орфография","description":"Проверяемые безударные гласные","classes":[1,2,3,4,5,6,7,8,9,10,11]}],
+  "science":[{"id":"nature","name":"Природа","description":"Живой и неживой мир","classes":[1,2,3,4,5,6]}],
+  "english":[{"id":"vocabulary","name":"Словарный запас","description":"Базовые слова и выражения","classes":[1,2,3,4,5,6,7,8,9,10,11]}]
+}
