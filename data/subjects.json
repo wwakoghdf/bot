@@ -1,6 +1,10 @@
 [
-  {"id":"math","name":"Математика","icon":"∑","color":"#5b6cff"},
+  {"id":"math","name":"Математика","icon":"∑","color":"#5b6cff","classes":[1,2,3,4,5,6,7]},
+  {"id":"algebra","name":"Алгебра","icon":"x²","color":"#5967d8","classes":[8,9,10,11]},
+  {"id":"geometry","name":"Геометрия","icon":"△","color":"#7961c9","classes":[8,9,10,11]},
   {"id":"russian","name":"Русский язык","icon":"А","color":"#ff6b6b"},
-  {"id":"science","name":"Окружающий мир","icon":"♧","color":"#2fbf71"},
-  {"id":"english","name":"Английский язык","icon":"A","color":"#f5a623"}
+  {"id":"science","name":"Окружающий мир","icon":"♧","color":"#2fbf71","classes":[1,2,3,4]},
+  {"id":"english","name":"Английский язык","icon":"A","color":"#f5a623"},
+  {"id":"biology","name":"Биология","icon":"⚗","color":"#18a878","classes":[5,6,7,8,9,10,11]},
+  {"id":"physics","name":"Физика","icon":"⚛","color":"#e87722","classes":[7,8,9,10,11]}
 ]

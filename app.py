@@ -1,28 +1,181 @@
 from flask import Flask, jsonify, render_template, request
-import json, random
+import json
+import random
 from pathlib import Path
 
 app = Flask(__name__)
 BASE = Path(__file__).parent
 
+
 def load_json(name):
     return json.loads((BASE / 'data' / name).read_text(encoding='utf-8'))
 
+
+# Every topic offered in data/topics.json has at least one matching practice
+# question. Correct answers and explanations are only returned after checking.
 QUESTIONS = [
-    {"id":"m1","subject":"math","topic":"arithmetic","text":"Сколько будет 7 × 8?","options":["54","56","64","48"],"answer":"56","explanation":"7 умножить на 8 равно 56."},
-    {"id":"m2","subject":"math","topic":"fractions","text":"Какая дробь равна 1/2?","options":["2/3","3/6","4/5","1/3"],"answer":"3/6","explanation":"Если числитель и знаменатель умножить на 3, получаем 3/6."},
-    {"id":"r1","subject":"russian","topic":"grammar","text":"Какой частью речи является слово «быстро»?","options":["Существительное","Глагол","Наречие","Прилагательное"],"answer":"Наречие","explanation":"Наречие отвечает на вопрос «как?» и обозначает признак действия."},
-    {"id":"s1","subject":"science","topic":"nature","text":"Что необходимо растениям для фотосинтеза?","options":["Свет","Только песок","Только ветер","Темнота"],"answer":"Свет","explanation":"Растения используют энергию света в процессе фотосинтеза."},
-    {"id":"e1","subject":"english","topic":"vocabulary","text":"Как переводится слово “apple”?","options":["Апельсин","Яблоко","Груша","Слива"],"answer":"Яблоко","explanation":"Apple — яблоко."}
+    {"id":"alg-expr-8","subject":"algebra","topic":"expressions","classes":[8,8],"difficulty":"intermediate","text":"Упростите выражение: 3(2x − 1) − 4x.","options":["2x − 3","2x + 3","10x − 3","6x − 7"],"answer":"2x − 3","explanation":"Раскрываем скобки и приводим подобные: 6x − 3 − 4x = 2x − 3."},
+    {"id":"alg-expr-9","subject":"algebra","topic":"expressions","classes":[9,9],"difficulty":"advanced","text":"Разложите на множители: x² − 9.","options":["(x − 3)(x + 3)","(x − 9)(x + 1)","(x − 3)²","x(x − 9)"],"answer":"(x − 3)(x + 3)","explanation":"Это разность квадратов: a² − b² = (a − b)(a + b)."},
+    {"id":"alg-expr-10","subject":"algebra","topic":"expressions","classes":[10,11],"difficulty":"advanced","text":"Упростите: (a² − b²)/(a − b), если a ≠ b.","options":["a + b","a − b","a² + b²","1"],"answer":"a + b","explanation":"Разложим числитель: a² − b² = (a − b)(a + b); сокращаем на a − b."},
+    {"id":"alg-eq-8","subject":"algebra","topic":"equations","classes":[8,8],"difficulty":"intermediate","text":"Решите уравнение: 4x − 7 = 13.","options":["3","4","5","6"],"answer":"5","explanation":"4x = 20, значит x = 5."},
+    {"id":"alg-eq-9","subject":"algebra","topic":"equations","classes":[9,9],"difficulty":"advanced","text":"Решите уравнение: x² − 7x + 12 = 0.","options":["2 и 6","3 и 4","−3 и −4","1 и 12"],"answer":"3 и 4","explanation":"x² − 7x + 12 = (x − 3)(x − 4), поэтому корни 3 и 4."},
+    {"id":"alg-eq-10","subject":"algebra","topic":"equations","classes":[10,11],"difficulty":"advanced","text":"Решите уравнение: log₂(x − 1) = 3.","options":["7","8","9","10"],"answer":"9","explanation":"x − 1 = 2³ = 8, откуда x = 9; условие x > 1 выполнено."},
+    {"id":"alg-func-8","subject":"algebra","topic":"functions","classes":[8,8],"difficulty":"intermediate","text":"Найдите значение y = 2x + 1 при x = 3.","options":["5","6","7","9"],"answer":"7","explanation":"Подставим x = 3: y = 2 × 3 + 1 = 7."},
+    {"id":"alg-func-9","subject":"algebra","topic":"functions","classes":[9,9],"difficulty":"advanced","text":"Найдите нули функции y = x² − 4.","options":["−2 и 2","−4 и 4","0 и 4","Только 2"],"answer":"−2 и 2","explanation":"Приравниваем к нулю: x² − 4 = (x − 2)(x + 2) = 0."},
+    {"id":"alg-func-10","subject":"algebra","topic":"functions","classes":[10,11],"difficulty":"advanced","text":"Найдите производную функции f(x) = x³ − 2x.","options":["3x² − 2","x² − 2","3x − 2","x³/3 − x²"],"answer":"3x² − 2","explanation":"По правилу степенной функции (xⁿ)' = nxⁿ⁻¹, поэтому f'(x) = 3x² − 2."},
+    {"id":"alg-pow-8","subject":"algebra","topic":"powers-roots","classes":[8,8],"difficulty":"intermediate","text":"Чему равно √144?","options":["10","11","12","14"],"answer":"12","explanation":"12² = 144, следовательно √144 = 12."},
+    {"id":"alg-pow-9","subject":"algebra","topic":"powers-roots","classes":[9,9],"difficulty":"advanced","text":"Упростите: √50.","options":["5√2","2√5","25√2","10√5"],"answer":"5√2","explanation":"√50 = √(25 × 2) = 5√2."},
+    {"id":"alg-pow-10","subject":"algebra","topic":"powers-roots","classes":[10,11],"difficulty":"advanced","text":"Вычислите: log₃81.","options":["3","4","9","27"],"answer":"4","explanation":"3⁴ = 81, значит log₃81 = 4."},
+    {"id":"alg-seq-9","subject":"algebra","topic":"sequences","classes":[9,9],"difficulty":"advanced","text":"Найдите 10-й член арифметической прогрессии 3, 7, 11, …","options":["35","39","40","43"],"answer":"39","explanation":"Разность равна 4; a₁₀ = 3 + 9 × 4 = 39."},
+    {"id":"alg-seq-10","subject":"algebra","topic":"sequences","classes":[10,11],"difficulty":"advanced","text":"Найдите сумму первых 5 членов геометрической прогрессии 2, 6, 18, …","options":["120","121","242","486"],"answer":"242","explanation":"S₅ = 2(3⁵ − 1)/(3 − 1) = 242."},
+    {"id":"alg-prob-8","subject":"algebra","topic":"probability","classes":[8,8],"difficulty":"intermediate","text":"Какова вероятность выпадения чётного числа при броске обычного кубика?","options":["1/6","1/3","1/2","2/3"],"answer":"1/2","explanation":"Чётные результаты: 2, 4, 6; вероятность равна 3/6 = 1/2."},
+    {"id":"alg-prob-9","subject":"algebra","topic":"probability","classes":[9,9],"difficulty":"advanced","text":"Сколько различных двухзначных кодов можно составить из цифр 1, 2, 3 без повторения?","options":["3","6","9","12"],"answer":"6","explanation":"Для первой позиции 3 варианта, для второй — 2: 3 × 2 = 6."},
+    {"id":"alg-prob-10","subject":"algebra","topic":"probability","classes":[10,11],"difficulty":"advanced","text":"В коробке 3 красных и 2 синих шара. Какова вероятность вынуть два красных шара подряд без возвращения?","options":["1/5","3/10","1/2","3/5"],"answer":"3/10","explanation":"Вероятность равна (3/5) × (2/4) = 6/20 = 3/10."},
+    {"id":"geo-plan-8","subject":"geometry","topic":"planimetry","classes":[8,8],"difficulty":"intermediate","text":"Чему равна сумма углов треугольника?","options":["90°","180°","270°","360°"],"answer":"180°","explanation":"Сумма внутренних углов любого треугольника равна 180°."},
+    {"id":"geo-plan-9","subject":"geometry","topic":"planimetry","classes":[9,9],"difficulty":"advanced","text":"В равнобедренном треугольнике угол при вершине равен 40°. Чему равен каждый угол при основании?","options":["40°","60°","70°","80°"],"answer":"70°","explanation":"Углы при основании равны и в сумме дают 180° − 40° = 140°, поэтому каждый равен 70°."},
+    {"id":"geo-plan-10","subject":"geometry","topic":"planimetry","classes":[10,11],"difficulty":"advanced","text":"Вписанный угол опирается на дугу 100°. Чему равен угол?","options":["25°","50°","100°","200°"],"answer":"50°","explanation":"Вписанный угол равен половине градусной меры дуги, на которую он опирается."},
+    {"id":"geo-area-8","subject":"geometry","topic":"areas","classes":[8,8],"difficulty":"intermediate","text":"Найдите площадь треугольника с основанием 10 см и высотой 6 см.","options":["16 см²","30 см²","60 см²","120 см²"],"answer":"30 см²","explanation":"S = основание × высота / 2 = 10 × 6 / 2 = 30 см²."},
+    {"id":"geo-area-9","subject":"geometry","topic":"areas","classes":[9,9],"difficulty":"advanced","text":"Найдите площадь круга радиусом 3 см.","options":["3π см²","6π см²","9π см²","12π см²"],"answer":"9π см²","explanation":"Площадь круга S = πr² = 9π см²."},
+    {"id":"geo-area-10","subject":"geometry","topic":"areas","classes":[10,11],"difficulty":"advanced","text":"Найдите площадь равностороннего треугольника со стороной 4 см.","options":["4√3 см²","8√3 см²","16 см²","12 см²"],"answer":"4√3 см²","explanation":"Площадь равностороннего треугольника S = a²√3/4 = 16√3/4 = 4√3 см²."},
+    {"id":"geo-sim-8","subject":"geometry","topic":"similarity","classes":[8,8],"difficulty":"intermediate","text":"Стороны двух подобных треугольников относятся как 2:3. Чему равно отношение их площадей?","options":["2:3","4:9","8:27","3:2"],"answer":"4:9","explanation":"Отношение площадей подобных фигур равно квадрату коэффициента подобия: 2²:3² = 4:9."},
+    {"id":"geo-sim-9","subject":"geometry","topic":"similarity","classes":[9,9],"difficulty":"advanced","text":"Тень дерева 6 м, тень шеста высотой 2 м — 1,5 м. Какова высота дерева?","options":["6 м","8 м","9 м","12 м"],"answer":"8 м","explanation":"Из подобия треугольников h/6 = 2/1,5, откуда h = 8 м."},
+    {"id":"geo-sim-10","subject":"geometry","topic":"similarity","classes":[10,11],"difficulty":"advanced","text":"Во сколько раз изменится площадь квадрата, если его сторону увеличить в 3 раза?","options":["В 3 раза","В 6 раз","В 9 раз","В 27 раз"],"answer":"В 9 раз","explanation":"Площадь зависит от квадрата стороны: 3² = 9."},
+    {"id":"geo-stereo-10","subject":"geometry","topic":"stereometry","classes":[10,11],"difficulty":"advanced","text":"Найдите объём цилиндра радиусом 2 см и высотой 5 см.","options":["10π см³","20π см³","25π см³","40π см³"],"answer":"20π см³","explanation":"V = πr²h = π × 2² × 5 = 20π см³."},
+    {"id":"geo-vector-9","subject":"geometry","topic":"vectors","classes":[9,9],"difficulty":"advanced","text":"Чему равна длина вектора (3; 4)?","options":["4","5","7","25"],"answer":"5","explanation":"Длина равна √(3² + 4²) = √25 = 5."},
+    {"id":"geo-vector-10","subject":"geometry","topic":"vectors","classes":[10,11],"difficulty":"advanced","text":"Найдите скалярное произведение векторов a = (1; 2) и b = (3; 4).","options":["8","10","11","14"],"answer":"11","explanation":"a·b = 1 × 3 + 2 × 4 = 11."},
+    {"id":"phy-motion-7","subject":"physics","topic":"motion","classes":[7,7],"difficulty":"intermediate","text":"Автомобиль проехал 120 км за 2 часа. Какова его средняя скорость?","options":["40 км/ч","50 км/ч","60 км/ч","240 км/ч"],"answer":"60 км/ч","explanation":"Скорость равна пути, делённому на время: 120 ÷ 2 = 60 км/ч."},
+    {"id":"phy-motion-8","subject":"physics","topic":"motion","classes":[8,8],"difficulty":"intermediate","text":"Тело движется со скоростью 5 м/с в течение 12 с. Какой путь оно пройдёт?","options":["17 м","60 м","2,4 м","120 м"],"answer":"60 м","explanation":"s = vt = 5 × 12 = 60 м."},
+    {"id":"phy-motion-9","subject":"physics","topic":"motion","classes":[9,9],"difficulty":"advanced","text":"Автомобиль разгоняется от 10 до 30 м/с за 5 с. Чему равно ускорение?","options":["2 м/с²","4 м/с²","6 м/с²","8 м/с²"],"answer":"4 м/с²","explanation":"a = (v − v₀)/t = (30 − 10)/5 = 4 м/с²."},
+    {"id":"phy-motion-10","subject":"physics","topic":"motion","classes":[10,11],"difficulty":"advanced","text":"Тело начинает движение из состояния покоя с ускорением 2 м/с². Какой путь оно пройдёт за 4 с?","options":["8 м","16 м","24 м","32 м"],"answer":"16 м","explanation":"При равномерном ускорении из покоя s = at²/2 = 2 × 16 / 2 = 16 м."},
+    {"id":"phy-forces-7","subject":"physics","topic":"forces","classes":[7,7],"difficulty":"intermediate","text":"Чему равна сила тяжести для тела массой 2 кг? Считайте g ≈ 10 Н/кг.","options":["2 Н","5 Н","20 Н","200 Н"],"answer":"20 Н","explanation":"F = mg = 2 × 10 = 20 Н."},
+    {"id":"phy-forces-8","subject":"physics","topic":"forces","classes":[8,8],"difficulty":"intermediate","text":"На тело массой 3 кг действует сила 12 Н. Каково его ускорение?","options":["3 м/с²","4 м/с²","9 м/с²","36 м/с²"],"answer":"4 м/с²","explanation":"По второму закону Ньютона a = F/m = 12/3 = 4 м/с²."},
+    {"id":"phy-forces-9","subject":"physics","topic":"forces","classes":[9,9],"difficulty":"advanced","text":"Какова сила тяжести тела массой 5 кг при g = 9,8 Н/кг?","options":["14,8 Н","49 Н","50 Н","98 Н"],"answer":"49 Н","explanation":"F = mg = 5 × 9,8 = 49 Н."},
+    {"id":"phy-forces-10","subject":"physics","topic":"forces","classes":[10,11],"difficulty":"advanced","text":"Какова центростремительная сила для тела массой 2 кг, движущегося со скоростью 6 м/с по окружности радиусом 3 м?","options":["12 Н","18 Н","24 Н","36 Н"],"answer":"24 Н","explanation":"F = mv²/r = 2 × 36 / 3 = 24 Н."},
+    {"id":"phy-pressure-7","subject":"physics","topic":"pressure","classes":[7,7],"difficulty":"intermediate","text":"Сила 100 Н действует на площадь 2 м². Чему равно давление?","options":["50 Па","100 Па","200 Па","500 Па"],"answer":"50 Па","explanation":"p = F/S = 100/2 = 50 Па."},
+    {"id":"phy-pressure-8","subject":"physics","topic":"pressure","classes":[8,8],"difficulty":"intermediate","text":"Какое давление создаёт столб воды высотой 2 м? Считайте ρ = 1000 кг/м³ и g = 10 Н/кг.","options":["2 000 Па","10 000 Па","20 000 Па","200 000 Па"],"answer":"20 000 Па","explanation":"p = ρgh = 1000 × 10 × 2 = 20 000 Па."},
+    {"id":"phy-pressure-9","subject":"physics","topic":"pressure","classes":[9,9],"difficulty":"advanced","text":"Какова выталкивающая сила для вытесненных 0,002 м³ воды? Считайте ρ = 1000 кг/м³ и g = 10 Н/кг.","options":["2 Н","10 Н","20 Н","200 Н"],"answer":"20 Н","explanation":"По закону Архимеда Fₐ = ρgV = 1000 × 10 × 0,002 = 20 Н."},
+    {"id":"phy-pressure-10","subject":"physics","topic":"pressure","classes":[10,11],"difficulty":"advanced","text":"Как изменится давление идеального газа при постоянной температуре, если его объём уменьшить в 2 раза?","options":["Уменьшится в 2 раза","Не изменится","Увеличится в 2 раза","Увеличится в 4 раза"],"answer":"Увеличится в 2 раза","explanation":"По закону Бойля — Мариотта при постоянной температуре pV = const: уменьшение объёма вдвое удваивает давление."},
+    {"id":"phy-energy-7","subject":"physics","topic":"energy","classes":[7,7],"difficulty":"intermediate","text":"Какую работу совершает сила 10 Н при перемещении тела на 3 м по её направлению?","options":["13 Дж","30 Дж","3 Дж","0,3 Дж"],"answer":"30 Дж","explanation":"A = Fs = 10 × 3 = 30 Дж."},
+    {"id":"phy-energy-8","subject":"physics","topic":"energy","classes":[8,8],"difficulty":"intermediate","text":"Какова потенциальная энергия груза массой 2 кг на высоте 5 м? Считайте g = 10 Н/кг.","options":["10 Дж","25 Дж","100 Дж","200 Дж"],"answer":"100 Дж","explanation":"Eₚ = mgh = 2 × 10 × 5 = 100 Дж."},
+    {"id":"phy-energy-9","subject":"physics","topic":"energy","classes":[9,9],"difficulty":"advanced","text":"Какова кинетическая энергия тела массой 4 кг при скорости 3 м/с?","options":["6 Дж","12 Дж","18 Дж","36 Дж"],"answer":"18 Дж","explanation":"Eₖ = mv²/2 = 4 × 9 / 2 = 18 Дж."},
+    {"id":"phy-energy-10","subject":"physics","topic":"energy","classes":[10,11],"difficulty":"advanced","text":"Какую мощность развивает двигатель, совершивший работу 600 Дж за 20 с?","options":["20 Вт","30 Вт","120 Вт","12 000 Вт"],"answer":"30 Вт","explanation":"Мощность N = A/t = 600/20 = 30 Вт."},
+    {"id":"phy-thermal-8","subject":"physics","topic":"thermal","classes":[8,8],"difficulty":"intermediate","text":"Какое количество теплоты нужно, чтобы нагреть 1 кг воды на 10 °C? c = 4200 Дж/(кг·°C).","options":["420 Дж","4 200 Дж","42 000 Дж","420 000 Дж"],"answer":"42 000 Дж","explanation":"Q = cmΔt = 4200 × 1 × 10 = 42 000 Дж."},
+    {"id":"phy-thermal-9","subject":"physics","topic":"thermal","classes":[9,9],"difficulty":"advanced","text":"Сколько теплоты выделится при охлаждении 2 кг воды на 5 °C? c = 4200 Дж/(кг·°C).","options":["4 200 Дж","21 000 Дж","42 000 Дж","84 000 Дж"],"answer":"42 000 Дж","explanation":"|Q| = cmΔt = 4200 × 2 × 5 = 42 000 Дж."},
+    {"id":"phy-thermal-10","subject":"physics","topic":"thermal","classes":[10,11],"difficulty":"advanced","text":"В каком направлении самопроизвольно передаётся теплота?","options":["От холодного тела к горячему","От горячего тела к холодному","Только в вакууме","В любом направлении без обмена энергией"],"answer":"От горячего тела к холодному","explanation":"Тепло самопроизвольно передаётся от более нагретого тела к менее нагретому."},
+    {"id":"phy-electric-8","subject":"physics","topic":"electricity","classes":[8,8],"difficulty":"intermediate","text":"Какой ток течёт через резистор 6 Ом при напряжении 12 В?","options":["0,5 А","2 А","6 А","72 А"],"answer":"2 А","explanation":"По закону Ома I = U/R = 12/6 = 2 А."},
+    {"id":"phy-electric-9","subject":"physics","topic":"electricity","classes":[9,9],"difficulty":"advanced","text":"Какова мощность прибора при напряжении 220 В и токе 2 А?","options":["110 Вт","220 Вт","440 Вт","880 Вт"],"answer":"440 Вт","explanation":"P = UI = 220 × 2 = 440 Вт."},
+    {"id":"phy-electric-10","subject":"physics","topic":"electricity","classes":[10,11],"difficulty":"advanced","text":"Два резистора 6 Ом и 3 Ом соединены параллельно. Чему равно их общее сопротивление?","options":["2 Ом","3 Ом","4 Ом","9 Ом"],"answer":"2 Ом","explanation":"1/R = 1/6 + 1/3 = 1/2, следовательно R = 2 Ом."},
+    {"id":"phy-optics-8","subject":"physics","topic":"optics","classes":[8,8],"difficulty":"intermediate","text":"Чему равен угол отражения, если угол падения луча равен 35°?","options":["25°","35°","55°","70°"],"answer":"35°","explanation":"По закону отражения угол отражения равен углу падения."},
+    {"id":"phy-optics-9","subject":"physics","topic":"optics","classes":[9,9],"difficulty":"advanced","text":"Изображение в плоском зеркале является…","options":["Действительным и перевёрнутым","Мнимым, прямым и равным предмету","Действительным и уменьшенным","Мнимым и перевёрнутым"],"answer":"Мнимым, прямым и равным предмету","explanation":"Плоское зеркало даёт мнимое, прямое изображение того же размера, на таком же расстоянии за зеркалом."},
+    {"id":"phy-optics-10","subject":"physics","topic":"optics","classes":[10,11],"difficulty":"advanced","text":"Чему равно расстояние от тонкой линзы до изображения, если f = 10 см и предмет стоит в 15 см от неё?","options":["6 см","15 см","30 см","60 см"],"answer":"30 см","explanation":"1/f = 1/d + 1/b; 1/10 = 1/15 + 1/b, откуда 1/b = 1/30 и b = 30 см."},
+    {"id":"phy-waves-9","subject":"physics","topic":"waves","classes":[9,9],"difficulty":"advanced","text":"Волна частотой 5 Гц распространяется со скоростью 20 м/с. Какова её длина?","options":["0,25 м","4 м","15 м","100 м"],"answer":"4 м","explanation":"Длина волны λ = v/f = 20/5 = 4 м."},
+    {"id":"phy-waves-10","subject":"physics","topic":"waves","classes":[10,11],"difficulty":"advanced","text":"Какова частота электромагнитной волны длиной 3 м? Скорость света 3 × 10⁸ м/с.","options":["10⁷ Гц","10⁸ Гц","10⁹ Гц","9 × 10⁸ Гц"],"answer":"10⁸ Гц","explanation":"f = c/λ = 3 × 10⁸ / 3 = 10⁸ Гц."},
+    {"id":"phy-modern-9","subject":"physics","topic":"modern","classes":[9,9],"difficulty":"advanced","text":"Из каких частиц состоит ядро атома?","options":["Протонов и нейтронов","Электронов и протонов","Только электронов","Фотонов и электронов"],"answer":"Протонов и нейтронов","explanation":"Атомное ядро состоит из положительно заряженных протонов и нейтральных нейтронов."},
+    {"id":"phy-modern-10","subject":"physics","topic":"modern","classes":[10,11],"difficulty":"advanced","text":"Что показывает период полураспада радиоактивного вещества?","options":["Время уменьшения числа нераспавшихся ядер вдвое","Температуру начала распада","Массу одного атома","Скорость движения электронов"],"answer":"Время уменьшения числа нераспавшихся ядер вдвое","explanation":"Период полураспада — время, за которое распадается половина исходного числа радиоактивных ядер."},
+    {"id":"m1","subject":"math","topic":"arithmetic","classes":[1,2,3,4],"difficulty":"basic","text":"Сколько будет 7 × 8?","options":["54","56","64","48"],"answer":"56","explanation":"7 умножить на 8 равно 56."},
+    {"id":"m1-2","subject":"math","topic":"arithmetic","classes":[5,8],"difficulty":"intermediate","text":"Вычислите: 3 450 + 2 785 − 1 936.","options":["4 299","4 399","5 299","3 399"],"answer":"4 299","explanation":"3 450 + 2 785 = 6 235; 6 235 − 1 936 = 4 299."},
+    {"id":"m1-3","subject":"math","topic":"arithmetic","classes":[9,11],"difficulty":"advanced","text":"Вычислите: 2³ × 5 − √81.","options":["31","71","49","40"],"answer":"31","explanation":"2³ × 5 − √81 = 8 × 5 − 9 = 31."},
+    {"id":"m2","subject":"math","topic":"arithmetic","classes":[1,2,3,4],"difficulty":"basic","text":"Вычислите: 325 + 148.","options":["463","473","483","4730"],"answer":"473","explanation":"325 + 148 = 473."},
+    {"id":"m2-2","subject":"math","topic":"arithmetic","classes":[5,8],"difficulty":"intermediate","text":"Вычислите: 6 240 ÷ 12.","options":["420","520","502","5 200"],"answer":"520","explanation":"6 240 ÷ 12 = 520."},
+    {"id":"m2-3","subject":"math","topic":"arithmetic","classes":[9,11],"difficulty":"advanced","text":"Упростите: 2(3² − 4) + 18 ÷ 3.","options":["16","22","26","34"],"answer":"16","explanation":"Сначала степень и скобки: 2(9−4)+6=10+6=16."},
+    {"id":"m3","subject":"math","topic":"geometry","classes":[1,2,3,4],"difficulty":"basic","text":"Сколько сторон у пятиугольника?","options":["4","5","6","8"],"answer":"5","explanation":"У пятиугольника пять сторон."},
+    {"id":"m3-2","subject":"math","topic":"geometry","classes":[5,8],"difficulty":"intermediate","text":"Найдите площадь прямоугольника со сторонами 12 см и 7 см.","options":["19 см²","38 см²","84 см²","168 см²"],"answer":"84 см²","explanation":"Площадь прямоугольника равна произведению сторон: 12 × 7 = 84 см²."},
+    {"id":"m3-3","subject":"math","topic":"geometry","classes":[9,11],"difficulty":"advanced","text":"Найдите гипотенузу прямоугольного треугольника с катетами 9 см и 12 см.","options":["13 см","15 см","18 см","21 см"],"answer":"15 см","explanation":"По теореме Пифагора: c = √(9² + 12²) = √225 = 15 см."},
+    {"id":"m4","subject":"math","topic":"geometry","text":"Чему равен периметр прямоугольника со сторонами 3 см и 5 см?","options":["8 см","15 см","16 см","30 см"],"answer":"16 см","explanation":"Периметр равен 2 × (3 + 5) = 16 см."},
+    {"id":"m5","subject":"math","topic":"multiplication","text":"Чему равно 9 × 6?","options":["45","54","56","63"],"answer":"54","explanation":"9 × 6 = 54."},
+    {"id":"m6","subject":"math","topic":"word-problems","text":"В 4 коробках по 6 карандашей. Сколько карандашей всего?","options":["10","20","24","26"],"answer":"24","explanation":"4 × 6 = 24 карандаша."},
+    {"id":"m7","subject":"math","topic":"fractions","classes":[4,4],"difficulty":"basic","text":"Какая дробь равна 1/2?","options":["2/3","3/6","4/5","1/3"],"answer":"3/6","explanation":"3/6 сокращается на 3 и равна 1/2."},
+    {"id":"m7-2","subject":"math","topic":"fractions","classes":[5,8],"difficulty":"intermediate","text":"Вычислите: 3/4 + 5/8.","options":["1 1/8","1 3/8","8/12","7/8"],"answer":"1 3/8","explanation":"Приводим к общему знаменателю: 3/4 = 6/8; 6/8 + 5/8 = 11/8 = 1 3/8."},
+    {"id":"m7-3","subject":"math","topic":"fractions","classes":[9,11],"difficulty":"advanced","text":"Решите уравнение: 2/3 x − 5 = 7.","options":["12","15","18","24"],"answer":"18","explanation":"2x/3 = 12, значит 2x = 36 и x = 18."},
+    {"id":"m8","subject":"math","topic":"fractions","text":"Сколько составляет 25% от 80?","options":["10","20","25","40"],"answer":"20","explanation":"25% — это одна четверть; 80 ÷ 4 = 20."},
+    {"id":"m9","subject":"math","topic":"equations","classes":[2,4],"difficulty":"basic","text":"Найдите x: x + 7 = 12.","options":["3","4","5","19"],"answer":"5","explanation":"x = 12 − 7 = 5."},
+    {"id":"m9-2","subject":"math","topic":"equations","classes":[5,8],"difficulty":"intermediate","text":"Решите уравнение: 3x − 8 = 16.","options":["6","8","10","24"],"answer":"8","explanation":"3x = 24, поэтому x = 8."},
+    {"id":"m9-3","subject":"math","topic":"equations","classes":[9,11],"difficulty":"advanced","text":"Решите уравнение: x² − 5x + 6 = 0.","options":["x = 2 или x = 3","x = −2 или x = −3","x = 1 или x = 6","x = 0 или x = 5"],"answer":"x = 2 или x = 3","explanation":"x² − 5x + 6 = (x − 2)(x − 3), откуда x = 2 или x = 3."},
+    {"id":"m10","subject":"math","topic":"integers","text":"Вычислите: −3 + 8.","options":["−11","−5","5","11"],"answer":"5","explanation":"От −3 перемещаемся на 8 единиц вправо: получаем 5."},
+    {"id":"m11","subject":"math","topic":"algebra","text":"Раскройте скобки: 3(x + 2).","options":["3x + 2","3x + 5","3x + 6","x + 6"],"answer":"3x + 6","explanation":"Умножаем каждое слагаемое в скобках на 3."},
+    {"id":"m-algebra8","subject":"math","topic":"algebra","classes":[8,11],"difficulty":"intermediate","text":"Решите уравнение: 4x − 7 = 13.","options":["3","4","5","6"],"answer":"5","explanation":"4x = 20, поэтому x = 5."},
+    {"id":"m-algebra9","subject":"math","topic":"algebra","classes":[8,11],"difficulty":"advanced","text":"Решите уравнение: x² − 5x + 6 = 0.","options":["x = 2 или x = 3","x = −2 или x = −3","x = 1 или x = 6","x = 0 или x = 5"],"answer":"x = 2 или x = 3","explanation":"Разложим на множители: (x − 2)(x − 3) = 0."},
+    {"id":"m-geometry8","subject":"math","topic":"geometry","classes":[8,11],"difficulty":"intermediate","text":"Найдите площадь треугольника с основанием 10 см и высотой 6 см.","options":["16 см²","30 см²","60 см²","120 см²"],"answer":"30 см²","explanation":"Площадь треугольника равна основание × высота ÷ 2 = 30 см²."},
+    {"id":"m-geometry9","subject":"math","topic":"geometry","classes":[8,11],"difficulty":"advanced","text":"Найдите гипотенузу прямоугольного треугольника с катетами 9 см и 12 см.","options":["13 см","15 см","18 см","21 см"],"answer":"15 см","explanation":"По теореме Пифагора: √(9² + 12²) = √225 = 15 см."},
+
+    {"id":"m12","subject":"math","topic":"probability","text":"Какова вероятность выпадения орла при одном броске правильной монеты?","options":["0","1/4","1/2","1"],"answer":"1/2","explanation":"У монеты два равновероятных исхода, один из них — орёл."},
+    {"id":"m13","subject":"math","topic":"advanced-math","text":"Чему равен квадратный корень из 81?","options":["8","9","18","27"],"answer":"9","explanation":"9 × 9 = 81, значит √81 = 9."},
+
+    {"id":"r1","subject":"russian","topic":"letters","classes":[1,2,3,4],"difficulty":"basic","text":"Сколько гласных букв в русском алфавите?","options":["6","10","12","21"],"answer":"10","explanation":"Гласных букв десять: а, е, ё, и, о, у, ы, э, ю, я."},
+    {"id":"r1-2","subject":"russian","topic":"vocabulary","classes":[5,8],"difficulty":"intermediate","text":"Выберите точное значение слова «непринуждённый».","options":["Свободный, естественный","Очень поспешный","Совершенно случайный","Насильственный"],"answer":"Свободный, естественный","explanation":"«Непринуждённый» означает свободный, естественный, не скованный обстоятельствами."},
+    {"id":"r1-3","subject":"russian","topic":"vocabulary","classes":[9,11],"difficulty":"advanced","text":"Какое средство выразительности использовано в выражении «море огней»?","options":["Метафора","Гипербола","Антитеза","Олицетворение"],"answer":"Метафора","explanation":"Метафора переносит значение по сходству: огни образно уподоблены морю."},
+    {"id":"r2","subject":"russian","topic":"spelling","text":"Выберите проверочное слово к слову «леса́». ","options":["Лес","Лис","Леса","Лесной"],"answer":"Лес","explanation":"В слове «лес» гласная под ударением."},
+    {"id":"r3","subject":"russian","topic":"parts-of-speech","classes":[2,4],"text":"Какой частью речи является слово «быстро»?","options":["Существительное","Глагол","Наречие","Прилагательное"],"answer":"Наречие","explanation":"Наречие отвечает на вопрос «как?» и обозначает признак действия."},
+    {"id":"r3-2","subject":"russian","topic":"parts-of-speech","classes":[5,8],"difficulty":"intermediate","text":"Определите часть речи выделенного слова: «Мы остановились **около** дома». ","options":["Наречие","Предлог","Союз","Частица"],"answer":"Предлог","explanation":"«Около» связывает слова «остановились» и «дома», поэтому здесь это производный предлог."},
+    {"id":"r3-3","subject":"russian","topic":"parts-of-speech","classes":[9,11],"difficulty":"advanced","text":"Определите часть речи слова «несмотря» в предложении: «Несмотря на усталость, туристы продолжали путь». ","options":["Деепричастие","Производный предлог","Союз","Наречие"],"answer":"Производный предлог","explanation":"«Несмотря на» здесь выражает уступку и управляет существительным «усталость», поэтому это производный предлог."},
+    {"id":"r4","subject":"russian","topic":"grammar","text":"Какого рода слово «книга»?","options":["Мужского","Женского","Среднего","Общего"],"answer":"Женского","explanation":"Существительное «книга» — женского рода."},
+    {"id":"r5","subject":"russian","topic":"sentence","text":"Какой знак поставить в конце вопроса?","options":["Точку","Запятую","Вопросительный знак","Тире"],"answer":"Вопросительный знак","explanation":"В конце вопросительного предложения ставится вопросительный знак."},
+    {"id":"r6","subject":"russian","topic":"word-structure","text":"Какой корень в слове «лесной»?","options":["лес","ной","лесн","нойл"],"answer":"лес","explanation":"Однокоренные слова «лес», «лесной», «лесник» имеют общий корень «лес»."},
+    {"id":"r7","subject":"russian","topic":"morphology","text":"Какой частью речи является слово «побежали»?","options":["Существительное","Прилагательное","Глагол","Наречие"],"answer":"Глагол","explanation":"«Побежали» обозначает действие и является глаголом прошедшего времени."},
+    {"id":"r8","subject":"russian","topic":"syntax","text":"Какое предложение сложное?","options":["Наступило утро.","Солнце взошло, и птицы запели.","Яркий солнечный день.","Тихо."],"answer":"Солнце взошло, и птицы запели.","explanation":"В предложении две грамматические основы: солнце взошло; птицы запели."},
+    {"id":"r9","subject":"russian","topic":"vocabulary","text":"Какое слово является синонимом слова «смелый»?","options":["Храбрый","Трусливый","Медленный","Тихий"],"answer":"Храбрый","explanation":"«Храбрый» и «смелый» близки по значению."},
+    {"id":"r10","subject":"russian","topic":"text-analysis","text":"О чём говорит заголовок текста?","options":["О его теме или главной мысли","О числе предложений","О почерке автора","О размере страницы"],"answer":"О его теме или главной мысли","explanation":"Заголовок обычно называет тему текста или подсказывает его главную мысль."},
+
+    {"id":"s1","subject":"science","topic":"nature","classes":[1,2],"text":"Что необходимо растениям для роста?","options":["Свет и вода","Только песок","Только ветер","Темнота"],"answer":"Свет и вода","explanation":"Для роста большинству растений нужны вода и свет."},
+    {"id":"s1-3","subject":"science","topic":"nature","classes":[3,4],"text":"Какая оболочка Земли включает воду океанов, рек и озёр?","options":["Атмосфера","Гидросфера","Литосфера","Биосфера"],"answer":"Гидросфера","explanation":"Водную оболочку Земли называют гидросферой."},
+    {"id":"s2","subject":"science","topic":"plants-animals","text":"К какой группе относится дуб?","options":["Грибы","Растения","Животные","Бактерии"],"answer":"Растения","explanation":"Дуб — многолетнее дерево, то есть растение."},
+    {"id":"s3","subject":"science","topic":"human-health","text":"Что помогает сохранить здоровье зубов?","options":["Чистить зубы дважды в день","Есть только сладкое","Никогда не пить воду","Не чистить зубы"],"answer":"Чистить зубы дважды в день","explanation":"Регулярная чистка зубов помогает поддерживать их здоровье."},
+    {"id":"s4","subject":"science","topic":"earth-space","text":"Как называется звезда, вокруг которой вращается Земля?","options":["Полярная звезда","Солнце","Сириус","Луна"],"answer":"Солнце","explanation":"Земля обращается вокруг Солнца."},
+    {"id":"s5","subject":"science","topic":"seasons","text":"Какое явление часто наблюдается осенью у лиственных деревьев?","options":["Опадают листья","Появляются сосульки на листьях","Начинается цветение всех деревьев","Снег растёт на ветвях"],"answer":"Опадают листья","explanation":"Осенью многие лиственные деревья сбрасывают листья."},
+    {"id":"s6","subject":"science","topic":"ecosystems","classes":[1,2],"text":"Кто является производителем пищи в большинстве наземных пищевых цепей?","options":["Зелёное растение","Волк","Гриб","Орёл"],"answer":"Зелёное растение","explanation":"Растения производят органические вещества, используя энергию света."},
+    {"id":"s6-3","subject":"science","topic":"ecosystems","classes":[3,4],"text":"В цепи «трава → кузнечик → лягушка → цапля» кто является потребителем первого порядка?","options":["Трава","Кузнечик","Лягушка","Цапля"],"answer":"Кузнечик","explanation":"Кузнечик питается растением, поэтому он — потребитель первого порядка."},
+
+    {"id":"e1","subject":"english","topic":"vocabulary","classes":[1,2,3,4],"difficulty":"basic","text":"Как переводится слово “apple”?","options":["Апельсин","Яблоко","Груша","Слива"],"answer":"Яблоко","explanation":"Apple — яблоко."},
+    {"id":"e1-2","subject":"english","topic":"vocabulary","classes":[5,8],"difficulty":"intermediate","text":"Выберите перевод слова “careful”.","options":["Осторожный","Голодный","Скучающий","Сильный"],"answer":"Осторожный","explanation":"Careful переводится как «осторожный, внимательный»."},
+    {"id":"e1-3","subject":"english","topic":"vocabulary","classes":[9,11],"difficulty":"advanced","text":"Выберите значение выражения “to take something for granted”.","options":["Считать что-то само собой разумеющимся","Взять что-то напрокат","Согласиться на предложение","Принять решение"],"answer":"Считать что-то само собой разумеющимся","explanation":"Take something for granted означает не ценить что-либо, считая его само собой разумеющимся."},
+    {"id":"e2","subject":"english","topic":"grammar","classes":[2,4],"text":"Выберите правильную форму: She ___ a student.","options":["am","is","are","be"],"answer":"is","explanation":"С местоимением she в настоящем времени используется is."},
+    {"id":"e2-2","subject":"english","topic":"grammar","classes":[5,8],"difficulty":"intermediate","text":"Выберите правильную форму: If it rains tomorrow, we ___ at home.","options":["stayed","will stay","stay yesterday","would stayed"],"answer":"will stay","explanation":"В условном предложении первого типа после if употребляется Present Simple, а в главной части — will + глагол."},
+    {"id":"e2-3","subject":"english","topic":"grammar","classes":[9,11],"difficulty":"advanced","text":"Завершите условное предложение: If I had known about the meeting, I ___ there.","options":["will go","would have gone","went","would go"],"answer":"would have gone","explanation":"В третьем типе условных предложений используется if + Past Perfect и would have + третья форма глагола."},
+    {"id":"e3","subject":"english","topic":"pronunciation","text":"С какой буквы начинается английский алфавит?","options":["A","B","C","Z"],"answer":"A","explanation":"Первая буква английского алфавита — A."},
+    {"id":"e4","subject":"english","topic":"everyday-english","text":"Как по-английски вежливо спросить «Как тебя зовут?»","options":["How old are you?","What is your name?","Where are you?","How are you?"],"answer":"What is your name?","explanation":"What is your name? означает «Как тебя зовут?»."},
+    {"id":"e5","subject":"english","topic":"reading","text":"Прочитайте: “Tom has a red ball.” Какого цвета мяч у Тома?","options":["Синий","Красный","Зелёный","Жёлтый"],"answer":"Красный","explanation":"В тексте сказано red ball — красный мяч."},
+    {"id":"e6","subject":"english","topic":"verbs","text":"Выберите правильную форму: Yesterday we ___ to the park.","options":["go","goes","went","going"],"answer":"went","explanation":"Yesterday указывает на прошедшее время; прошедшая форма go — went."},
+
+    {"id":"b1","subject":"biology","topic":"cells","classes":[5,6],"difficulty":"basic","text":"Какая структура управляет работой клетки и содержит наследственную информацию?","options":["Ядро","Клеточная стенка","Вакуоль","Цитоплазма"],"answer":"Ядро","explanation":"В ядре клетки находится основная часть наследственной информации; оно участвует в управлении клеткой."},
+    {"id":"b1-3","subject":"biology","topic":"cells","classes":[7,8],"difficulty":"intermediate","text":"Какой органоид отвечает за клеточное дыхание и образование большей части АТФ?","options":["Митохондрия","Рибосома","Вакуоль","Комплекс Гольджи"],"answer":"Митохондрия","explanation":"В митохондриях происходит клеточное дыхание и образуется основная часть АТФ."},
+    {"id":"b1-5","subject":"biology","topic":"cells","classes":[9,11],"difficulty":"advanced","text":"Какой процесс обеспечивает образование двух генетически идентичных дочерних клеток?","options":["Митоз","Мейоз","Оплодотворение","Транскрипция"],"answer":"Митоз","explanation":"При митозе одна клетка делится на две дочерние с одинаковым набором хромосом."},
+    {"id":"b2","subject":"biology","topic":"plants","classes":[5,6],"difficulty":"basic","text":"В какой части растения обычно происходит фотосинтез?","options":["В зелёных листьях","Только в корнях","В семенах","Только в цветках"],"answer":"В зелёных листьях","explanation":"В зелёных клетках листьев находится хлорофилл, улавливающий энергию света."},
+    {"id":"b2-3","subject":"biology","topic":"plants","classes":[7,8],"difficulty":"intermediate","text":"Какая ткань растения переносит воду и минеральные вещества от корней вверх?","options":["Ксилема","Флоэма","Покровная ткань","Механическая ткань"],"answer":"Ксилема","explanation":"Ксилема проводит воду и растворённые минеральные вещества от корней к надземным частям."},
+    {"id":"b2-5","subject":"biology","topic":"plants","classes":[9,11],"difficulty":"advanced","text":"Какой конечный акцептор электронов используется в световой фазе фотосинтеза?","options":["НАДФ⁺","Кислород","Глюкоза","Углекислый газ"],"answer":"НАДФ⁺","explanation":"В световой фазе электроны передаются НАДФ⁺, который восстанавливается до НАДФ·Н."},
+    {"id":"b3","subject":"biology","topic":"animals","classes":[5,6],"difficulty":"intermediate","text":"Какое животное относится к позвоночным?","options":["Дождевой червь","Медуза","Лягушка","Улитка"],"answer":"Лягушка","explanation":"Лягушка — земноводное позвоночное животное."},
+    {"id":"b3-3","subject":"biology","topic":"animals","classes":[7,8],"difficulty":"intermediate","text":"Как называется орган дыхания большинства рыб?","options":["Жабры","Лёгкие","Трахеи","Кожа"],"answer":"Жабры","explanation":"Большинство рыб извлекает растворённый в воде кислород с помощью жабр."},
+    {"id":"b3-5","subject":"biology","topic":"animals","classes":[9,11],"difficulty":"advanced","text":"Какой признак отличает членистоногих от кольчатых червей?","options":["Хитиновый наружный скелет и членистые конечности","Наличие двусторонней симметрии","Наличие нервной системы","Способность двигаться"],"answer":"Хитиновый наружный скелет и членистые конечности","explanation":"Для членистоногих характерны наружный хитиновый скелет и членистые конечности."},
+    {"id":"b4","subject":"biology","topic":"human-body","classes":[8,8],"difficulty":"intermediate","text":"Какой орган перекачивает кровь по организму?","options":["Лёгкие","Сердце","Желудок","Печень"],"answer":"Сердце","explanation":"Сердце сокращается и обеспечивает движение крови по кровеносным сосудам."},
+    {"id":"b4-5","subject":"biology","topic":"human-body","classes":[9,11],"difficulty":"advanced","text":"Как называется фаза сердечного цикла, во время которой желудочки сокращаются и выталкивают кровь в артерии?","options":["Систола","Диастола","Анафаза","Рефрактерный период"],"answer":"Систола","explanation":"Во время систолы желудочков кровь выбрасывается в аорту и лёгочный ствол."},
+    {"id":"b5","subject":"biology","topic":"ecology","classes":[5,6],"difficulty":"basic","text":"Какое звено пищевой цепи получает энергию непосредственно от Солнца?","options":["Зелёное растение","Лиса","Гриб","Волк"],"answer":"Зелёное растение","explanation":"Растения используют солнечный свет для фотосинтеза и служат производителями пищи."},
+    {"id":"b5-3","subject":"biology","topic":"ecology","classes":[7,8],"difficulty":"intermediate","text":"К какому трофическому уровню относится заяц в цепи «трава → заяц → лиса»?","options":["К производителям","К первичным потребителям","К вторичным потребителям","К редуцентам"],"answer":"К первичным потребителям","explanation":"Заяц питается растением-продуцентом, поэтому является первичным потребителем."},
+    {"id":"b5-5","subject":"biology","topic":"ecology","classes":[9,11],"difficulty":"advanced","text":"Почему при переходе между трофическими уровнями обычно передаётся только малая часть энергии?","options":["Часть энергии расходуется на жизнедеятельность и рассеивается как тепло","Энергия полностью уничтожается хищниками","Производители перестают фотосинтезировать","Вся энергия накапливается в костях"],"answer":"Часть энергии расходуется на жизнедеятельность и рассеивается как тепло","explanation":"На каждом трофическом уровне значительная энергия используется организмами и рассеивается как тепло; дальше переходит лишь небольшая доля."},
+    {"id":"b6","subject":"biology","topic":"genetics","classes":[9,9],"difficulty":"advanced","text":"Как называются участки ДНК, содержащие наследственную информацию о признаках?","options":["Гены","Органы","Клеточные стенки","Ферменты"],"answer":"Гены","explanation":"Гены — участки ДНК, несущие наследственную информацию."},
+    {"id":"b6-2","subject":"biology","topic":"genetics","classes":[10,11],"difficulty":"advanced","text":"При скрещивании Aa × Aa какова вероятность рождения потомка с генотипом aa?","options":["0%","25%","50%","75%"],"answer":"25%","explanation":"Потомки могут иметь генотипы AA, Aa, Aa и aa; вероятность aa равна 1/4, или 25%."},
+    {"id":"b7","subject":"biology","topic":"evolution","classes":[9,9],"difficulty":"advanced","text":"Как называется наследуемое свойство, которое помогает организму выживать в своей среде?","options":["Адаптация","Пищеварение","Дыхание","Испарение"],"answer":"Адаптация","explanation":"Адаптация — особенность организма, повышающая его приспособленность к условиям среды."},
+    {"id":"b7-2","subject":"biology","topic":"evolution","classes":[10,11],"difficulty":"advanced","text":"Какая форма естественного отбора благоприятствует организмам обоих крайних вариантов признака?","options":["Движущий отбор","Стабилизирующий отбор","Разрывающий отбор","Искусственный отбор"],"answer":"Разрывающий отбор","explanation":"Разрывающий (дизруптивный) отбор поддерживает крайние варианты признака и действует против среднего значения."}
 ]
+
 
 @app.get('/')
 def index():
     return render_template('index.html')
 
+
 @app.get('/api/subjects')
 def subjects():
-    return jsonify(load_json('subjects.json'))
+    raw_class = request.args.get('class')
+    if raw_class is None:
+        return jsonify(load_json('subjects.json'))
+    try:
+        school_class = int(raw_class)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Класс должен быть числом от 1 до 11'}), 400
+    if not 1 <= school_class <= 11:
+        return jsonify({'error': 'Класс должен быть числом от 1 до 11'}), 400
+    return jsonify([subject for subject in load_json('subjects.json')
+                    if school_class in subject.get('classes', list(range(1, 12)))])
+
 
 @app.get('/api/topics')
 def topics():
@@ -39,9 +192,20 @@ def topics():
     data = load_json('topics.json').get(subject)
     if data is None:
         return jsonify({'error': 'Предмет не найден', 'topics': []}), 404
-    # Возвращаем только темы, доступные для выбранного класса.
+    subject_data = next((s for s in load_json('subjects.json') if s['id'] == subject), {})
+    if school_class not in subject_data.get('classes', list(range(1, 12))):
+        return jsonify([])
     return jsonify([{**topic, 'subject': subject, 'class': school_class} for topic in data
                     if school_class in topic.get('classes', list(range(1, 12)))])
+
+
+def question_difficulty(school_class):
+    if school_class <= 4:
+        return 'basic', 'Начальный'
+    if school_class <= 8:
+        return 'intermediate', 'Средний'
+    return 'advanced', 'Продвинутый'
+
 
 @app.get('/api/quiz')
 def quiz():
@@ -50,33 +214,76 @@ def quiz():
         limit = min(max(int(request.args.get('limit', 10)), 1), 20)
     except (TypeError, ValueError):
         return jsonify({'error': 'limit должен быть числом от 1 до 20'}), 400
-    valid_subjects = {s['id'] for s in load_json('subjects.json')}
+    try:
+        school_class = int(request.args.get('class', '1'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Класс должен быть числом от 1 до 11'}), 400
+    if not 1 <= school_class <= 11:
+        return jsonify({'error': 'Класс должен быть числом от 1 до 11'}), 400
+    valid_subjects = {s['id']: s for s in load_json('subjects.json')}
     if subject and subject not in valid_subjects:
         return jsonify({'error': 'Предмет не найден', 'questions': []}), 404
+    if subject and school_class not in valid_subjects[subject].get('classes', list(range(1, 12))):
+        return jsonify({'error': 'Этот предмет недоступен для выбранного класса', 'questions': []}), 404
+    if subject == 'math' and school_class >= 8:
+        return jsonify({'error': 'С 8 класса выберите алгебру или геометрию', 'questions': []}), 404
     if topic:
         topic_data = load_json('topics.json').get(subject or '', [])
-        if not any(t['id'] == topic for t in topic_data):
+        topic_entry = next((t for t in topic_data if t['id'] == topic), None)
+        if topic_entry is None:
             return jsonify({'error': 'Тема не найдена', 'questions': []}), 404
-    items = [q for q in QUESTIONS if (not subject or q['subject'] == subject) and (not topic or q['topic'] == topic)]
+        if school_class not in topic_entry.get('classes', list(range(1, 12))):
+            return jsonify({'error': 'Эта тема недоступна для выбранного класса', 'questions': []}), 404
+    difficulty, difficulty_label = question_difficulty(school_class)
+    topic_items = [q for q in QUESTIONS
+                   if (not subject or q['subject'] == subject)
+                   and (not topic or q['topic'] == topic)
+                   and school_class in q.get('classes', list(range(1, 12)))]
+    items = [q for q in topic_items if q.get('difficulty', 'basic') == difficulty]
+    if not items and topic_items:
+        # Reuse the nearest available tier for intermediate classes until their
+        # grade-specific question bank is expanded.
+        closest_rank = {'basic': 0, 'intermediate': 1, 'advanced': 2}
+        items = sorted(topic_items, key=lambda q: abs(closest_rank[q.get('difficulty', 'basic')] - closest_rank[difficulty]))
+        difficulty_label = f'{difficulty_label} · повторение темы'
     random.shuffle(items)
-    return jsonify([{k:v for k,v in q.items() if k not in ('answer','explanation')} for q in items[:limit]])
+    response = [{**{k: v for k, v in q.items() if k not in ('answer', 'explanation', 'classes', 'difficulty')},
+                 'difficulty_label': difficulty_label, 'class': school_class,
+                 'question_level': q.get('difficulty', 'basic')}
+                for q in items[:limit]]
+    # A topic remains available for each advertised grade; when there is no
+    # dedicated tier yet, include its nearest available example as a preview.
+    if not response and subject and topic:
+        preview = [q for q in QUESTIONS if q['subject'] == subject and q['topic'] == topic]
+        if preview:
+            nearest = min(preview, key=lambda q: abs(
+                {'basic': 0, 'intermediate': 1, 'advanced': 2}.get(q.get('difficulty', 'basic'), 0)
+                - {'basic': 0, 'intermediate': 1, 'advanced': 2}[difficulty]))
+            response = [{**{k: v for k, v in nearest.items() if k not in ('answer', 'explanation', 'classes', 'difficulty')},
+                         'difficulty_label': f'{difficulty_label} · подготовка по теме', 'class': school_class,
+                         'question_level': nearest.get('difficulty', 'basic')}]
+    return jsonify(response)
+
 
 @app.post('/api/check')
 def check():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or not isinstance(payload.get('answers'), list):
         return jsonify({'error': 'Ожидается JSON с массивом answers'}), 400
-    results=[]
-    score=0
+    results = []
+    score = 0
     for item in payload['answers']:
         if not isinstance(item, dict):
             continue
-        q = next((q for q in QUESTIONS if q['id']==item.get('question_id')), None)
-        if not q: continue
+        q = next((q for q in QUESTIONS if q['id'] == item.get('question_id')), None)
+        if not q:
+            continue
         correct = item.get('answer') == q['answer']
         score += int(correct)
-        results.append({'question_id':q['id'],'correct':correct,'correct_answer':q['answer'],'explanation':q['explanation']})
-    return jsonify({'score':score,'total':len(results),'results':results})
+        results.append({'question_id': q['id'], 'correct': correct,
+                        'correct_answer': q['answer'], 'explanation': q['explanation']})
+    return jsonify({'score': score, 'total': len(results), 'results': results})
+
 
 if __name__ == '__main__':
     app.run(debug=True)

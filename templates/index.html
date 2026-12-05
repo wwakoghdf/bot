@@ -1,1 +1,48 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Школьный тренажёр</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head><body><main class="shell"><header><div class="brand">🎓 <span>Школьный тренажёр</span></div><div class="streak">🔥 Серия: <b id="streak">0</b></div></header><section id="setup" class="card"><h1>Учимся с удовольствием</h1><p class="muted">Выберите класс, предмет и тему, чтобы начать тренировку</p><label class="field">Класс<select id="school-class">{% for n in range(1,12) %}<option value="{{n}}">{{n}} класс</option>{% endfor %}</select></label><div id="status" class="status" role="status"></div><div id="subjects" class="subject-grid"></div><div id="topics" class="topics"></div><button id="start" class="primary" disabled>Начать тренировку →</button></section><section id="quiz" class="card hidden"><button class="back" id="back-setup">← Вернуться к выбору</button><div class="training-context"><span id="selected-subject-label"></span><span id="selected-class-label"></span><span id="selected-topic-label"></span></div><div class="placeholder"><span id="quiz-context">Тренировка</span><small>Отвечайте на вопросы и проверьте свои знания.</small></div><div class="quiz-head"><span id="progress"></span><span id="score">0 баллов</span></div><div class="bar"><i id="bar"></i></div><div id="question"></div><div id="options" class="options"></div><button id="next" class="primary" disabled>Ответить</button></section><section id="result" class="card hidden"><div class="result-icon">🏆</div><h2 id="result-title"></h2><p id="result-text" class="muted"></p><div id="review"></div><button class="primary" onclick="location.reload()">Пройти ещё раз</button></section></main><script src="{{ url_for('static', filename='js/main.js') }}"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f6fa">
+  <meta name="description" content="Короткие школьные тренировки, которые помогают увереннее разбираться в предметах и темах.">
+  <title>Искра — школьные тренировки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span aria-hidden="true">✦</span><span>Искра</span></div>
+      <div class="streak">🔥 Серия: <b id="streak">0</b></div>
+    </header>
+    <section id="setup" class="card">
+      <h1>Знания загораются с практики</h1>
+      <p class="muted">Небольшая тренировка — понятный шаг вперёд. Выберите класс, предмет и тему.</p>
+      <label class="field">Класс<select id="school-class">{% for n in range(1,12) %}<option value="{{n}}">{{n}} класс</option>{% endfor %}</select></label>
+      <div id="status" class="status" role="status"></div>
+      <div id="subjects" class="subject-grid"></div>
+      <div id="topics" class="topics"></div>
+      <button id="start" class="primary" disabled>Начать тренировку →</button>
+    </section>
+    <section id="quiz" class="card hidden">
+      <button class="back" id="back-setup">← Вернуться к выбору</button>
+      <div class="training-context"><span id="selected-subject-label"></span><span id="selected-class-label"></span><span id="selected-topic-label"></span></div>
+      <div class="placeholder"><span id="quiz-context">Тренировка</span><small>Отвечайте на вопросы и проверьте свои знания.</small></div>
+      <div class="quiz-head"><span id="progress"></span><span id="score">0 баллов</span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div id="question"></div>
+      <div id="options" class="options"></div>
+      <button id="next" class="primary" disabled>Ответить</button>
+    </section>
+    <section id="result" class="card hidden">
+      <div class="result-icon" aria-hidden="true">🏆</div>
+      <h2 id="result-title"></h2>
+      <p id="result-text" class="muted"></p>
+      <div id="review"></div>
+      <button class="primary" onclick="location.reload()">Пройти ещё раз</button>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
