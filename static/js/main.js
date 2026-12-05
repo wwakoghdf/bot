@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s);
 let selectedSubject = null, selectedTopic = null, schoolClass = 1;
 let questions = [], index = 0, answers = [], score = 0;
+const ALL_TOPICS = '__all__';
 
 function state(msg, error = false) {
   $('#status').textContent = msg || '';
@@ -42,11 +43,12 @@ async function loadTopics() {
     const r = await fetch(`/api/topics?subject=${encodeURIComponent(selectedSubject)}&class=${schoolClass}`);
     if (!r.ok) throw Error();
     const data = await r.json();
-    if (!data.some(t => t.id === selectedTopic)) selectedTopic = null;
+    if (!data.some(t => t.id === selectedTopic) && selectedTopic !== ALL_TOPICS) selectedTopic = null;
     $('#topics').innerHTML = data.length
-      ? data.map(t => `<div class="topic${t.id === selectedTopic ? ' active' : ''}" data-id="${t.id}" title="${t.description || ''}">${t.name}</div>`).join('')
+      ? `<div class="topic all-topics${selectedTopic === ALL_TOPICS ? ' active' : ''}" data-id="${ALL_TOPICS}" title="Тренировка охватит все доступные темы предмета">✦ Все темы предмета</div>` + data.map(t => `<div class="topic${t.id === selectedTopic ? ' active' : ''}" data-id="${t.id}" title="${t.description || ''}">${t.name}</div>`).join('')
       : '<span class="muted">Для этого класса тем нет.</span>';
     state('');
+    $('#question-count-field').classList.toggle('hidden', !data.length);
     $('#start').disabled = !selectedTopic;
     document.querySelectorAll('.topic').forEach(el => el.onclick = () => {
       document.querySelectorAll('.topic').forEach(x => x.classList.remove('active'));
@@ -62,12 +64,15 @@ async function loadTopics() {
 async function startQuiz() {
   schoolClass = Number($('#school-class').value);
   const subjectName = document.querySelector('.subject.active b').textContent;
-  const topicName = document.querySelector('.topic.active').textContent;
-  const r = await fetch(`/api/quiz?subject=${encodeURIComponent(selectedSubject)}&topic=${encodeURIComponent(selectedTopic)}&class=${schoolClass}&limit=20`);
+  const activeTopic = document.querySelector('.topic.active');
+  const topicName = activeTopic ? activeTopic.textContent : '';
+  const topicParam = selectedTopic && selectedTopic !== ALL_TOPICS ? `&topic=${encodeURIComponent(selectedTopic)}` : '';
+  const requestedCount = Number($('#question-count').value) || 100;
+  const r = await fetch(`/api/quiz?subject=${encodeURIComponent(selectedSubject)}${topicParam}&class=${schoolClass}&limit=${requestedCount}`);
   if (!r.ok) throw Error('Не удалось получить задания');
   questions = await r.json();
   if (!questions.length) {
-    state('Для этой темы пока нет заданий этого уровня. Выберите другую тему.', true);
+    state('Для выбранного предмета или темы пока нет заданий. Попробуйте другую тему или класс.', true);
     return;
   }
   index = 0;
@@ -75,7 +80,8 @@ async function startQuiz() {
   score = 0;
   $('#selected-subject-label').textContent = `Предмет: ${subjectName}`;
   $('#selected-class-label').textContent = `Класс: ${schoolClass}`;
-  $('#selected-topic-label').textContent = `Тема: ${topicName} · ${questions[0].difficulty_label || 'уровень ' + schoolClass}`;
+  const topicLabel = selectedTopic === ALL_TOPICS ? 'Все темы предмета' : (topicName ? `Тема: ${topicName}` : 'Все темы');
+  $('#selected-topic-label').textContent = `${topicLabel} · ${questions[0].difficulty_label || 'уровень ' + schoolClass}`;
   $('#quiz-context').textContent = `Уровень заданий: ${questions[0].difficulty_label || 'класс ' + schoolClass}`;
   $('#setup').classList.add('hidden');
   $('#quiz').classList.remove('hidden');
