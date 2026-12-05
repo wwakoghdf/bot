@@ -29,6 +29,14 @@ python app.py
 
 Откройте <http://127.0.0.1:5000>.
 
+## Деплой на Render
+
+1. Загрузите этот репозиторий в свой GitHub/GitLab аккаунт, если у вас нет прав на исходный репозиторий.
+2. В Render выберите **New → Blueprint** и подключите репозиторий с проектом.
+3. Render прочитает `render.yaml`, установит зависимости и запустит приложение через Gunicorn. После успешного деплоя откройте выданный Render URL.
+
+Для ручной настройки используйте тип **Web Service**, runtime **Python**, build command `pip install -r requirements.txt` и start command `gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`.
+
 ## API
 
 - `GET /api/subjects?class=7` — предметы выбранного класса.
