@@ -295,7 +295,83 @@ def question_level(question):
     return 'basic'
 
 
+_generated_question_number = 0
+
+
+def generate_arithmetic_practice(school_class, count=12):
+    """Create fresh, grade-appropriate arithmetic items for another attempt."""
+    global _generated_question_number
+    generated = []
+    for _ in range(count):
+        if school_class == 1:
+            a = random.randint(1, 8)
+            b = random.randint(1, 10 - a)
+            operator = '+'
+            answer = a + b
+        elif school_class == 2:
+            a, b = random.randint(11, 49), random.randint(2, 49)
+            operator = random.choice(['+', '−'])
+            answer = a + b if operator == '+' else max(a, b) - min(a, b)
+            if operator == '−' and a < b:
+                a, b = b, a
+        elif school_class <= 4:
+            operator = random.choice(['+', '−', '×'])
+            if operator == '×':
+                a, b = random.randint(2, 9), random.randint(2, 9)
+                answer = a * b
+            else:
+                a, b = random.randint(20, 500), random.randint(10, 250)
+                if operator == '−' and a < b:
+                    a, b = b, a
+                answer = a + b if operator == '+' else a - b
+        elif school_class <= 8:
+            operator = random.choice(['+', '−', '×', '÷'])
+            if operator == '÷':
+                b = random.randint(2, 12)
+                answer = random.randint(2, 40)
+                a = b * answer
+            elif operator == '×':
+                a, b = random.randint(12, 99), random.randint(2, 12)
+                answer = a * b
+            else:
+                a, b = random.randint(100, 9999), random.randint(10, 999)
+                if operator == '−' and a < b:
+                    a, b = b, a
+                answer = a + b if operator == '+' else a - b
+        else:
+            operator = random.choice(['+', '−', '×', '÷'])
+            if operator == '÷':
+                b = random.randint(3, 20)
+                answer = random.randint(10, 99)
+                a = b * answer
+            elif operator == '×':
+                a, b = random.randint(25, 999), random.randint(11, 99)
+                answer = a * b
+            else:
+                a, b = random.randint(1000, 99999), random.randint(100, 9999)
+                if operator == '−' and a < b:
+                    a, b = b, a
+                answer = a + b if operator == '+' else a - b
+        _generated_question_number += 1
+        wrong = {answer + 1, answer - 1, answer + 10, max(0, answer - 10)} - {answer}
+        options = [str(answer)] + [str(n) for n in list(wrong)[:3]]
+        while len(options) < 4:
+            options.append(str(answer + 20 + len(options)))
+        random.shuffle(options)
+        item = {
+            'id': f'gen-math-{school_class}-{_generated_question_number}',
+            'subject': 'math', 'topic': 'arithmetic',
+            'classes': [school_class, school_class], 'difficulty': question_difficulty(school_class)[0],
+            'text': f'Вычислите: {a} {operator} {b}.', 'options': options,
+            'answer': str(answer), 'explanation': f'{a} {operator} {b} = {answer}.'
+        }
+        QUESTIONS.append(item)
+        generated.append(item)
+    return generated
+
+
 def question_matches_class(question, school_class):
+
     """Only serve questions at or below the level appropriate for this grade."""
     classes = question.get('classes')
     if classes:
@@ -341,6 +417,8 @@ def quiz():
         if school_class not in topic_entry.get('classes', list(range(1, 12))):
             return jsonify({'error': 'Эта тема недоступна для выбранного класса', 'questions': []}), 404
     difficulty, difficulty_label = question_difficulty(school_class)
+    if subject == 'math' and topic == 'arithmetic':
+        generate_arithmetic_practice(school_class)
     # Use only questions suitable for the selected grade, then prefer that
     # grade's tier. Topic practice may include several grade-specific examples,
     # but never imports high-school material into a primary-school quiz.
@@ -385,12 +463,25 @@ def quiz():
              or (topic and min(q.get('classes') or [1]) <= school_class)]
     if any(question_level(q) != difficulty for q in items) and len(items) > 0:
         difficulty_label = f'{difficulty_label} · подборка по уровню класса'
+
+    # Let the browser avoid questions used in its previous attempts. If the
+    # whole bank was already seen, start a fresh cycle instead of returning an
+    # empty test. Shuffle answer choices too, so a repeat cycle is not identical.
+    excluded_ids = {item for item in request.args.get('exclude', '').split(',') if item}
+    fresh_items = [q for q in items if q['id'] not in excluded_ids]
+    if fresh_items:
+        items = fresh_items
     question_cap = min(limit, 100)
     random.shuffle(items)
-    response = [{**{k: v for k, v in q.items() if k not in ('answer', 'explanation', 'classes', 'difficulty')},
-                 'difficulty_label': difficulty_label, 'class': school_class,
-                 'question_level': q.get('difficulty', 'basic')}
-                for q in items[:question_cap]]
+    response = []
+    for question in items[:question_cap]:
+        public_question = {k: v for k, v in question.items()
+                           if k not in ('answer', 'explanation', 'classes', 'difficulty')}
+        public_question['options'] = list(public_question['options'])
+        random.shuffle(public_question['options'])
+        public_question.update({'difficulty_label': difficulty_label, 'class': school_class,
+                                'question_level': question_level(question)})
+        response.append(public_question)
     if not response and subject and topic:
         preview = [q for q in QUESTIONS if q['subject'] == subject and q['topic'] == topic]
         if preview:

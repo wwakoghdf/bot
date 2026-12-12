@@ -68,9 +68,18 @@ async function startQuiz() {
   const topicName = activeTopic ? activeTopic.textContent : '';
   const topicParam = selectedTopic && selectedTopic !== ALL_TOPICS ? `&topic=${encodeURIComponent(selectedTopic)}` : '';
   const requestedCount = Number($('#question-count').value) || 100;
-  const r = await fetch(`/api/quiz?subject=${encodeURIComponent(selectedSubject)}${topicParam}&class=${schoolClass}&limit=${requestedCount}`);
+  const historyKey = `quiz-seen:${schoolClass}:${selectedSubject}:${selectedTopic || ALL_TOPICS}`;
+  let seenIds = [];
+  try { seenIds = JSON.parse(localStorage.getItem(historyKey) || '[]'); } catch (e) { seenIds = []; }
+  const excludeParam = seenIds.length ? `&exclude=${encodeURIComponent(seenIds.join(','))}` : '';
+  const r = await fetch(`/api/quiz?subject=${encodeURIComponent(selectedSubject)}${topicParam}&class=${schoolClass}&limit=${requestedCount}${excludeParam}`);
   if (!r.ok) throw Error('Не удалось получить задания');
   questions = await r.json();
+  if (questions.length) {
+    const used = new Set(seenIds);
+    questions.forEach(q => used.add(q.id));
+    try { localStorage.setItem(historyKey, JSON.stringify([...used].slice(-500))); } catch (e) { /* Storage can be disabled; server-side randomization still applies. */ }
+  }
   if (!questions.length) {
     state('Для выбранного предмета или темы пока нет заданий. Попробуйте другую тему или класс.', true);
     return;
