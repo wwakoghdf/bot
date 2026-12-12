@@ -237,29 +237,27 @@ def quiz():
         if school_class not in topic_entry.get('classes', list(range(1, 12))):
             return jsonify({'error': 'Эта тема недоступна для выбранного класса', 'questions': []}), 404
     difficulty, difficulty_label = question_difficulty(school_class)
-    topic_items = [q for q in QUESTIONS
-                   if (not subject or q['subject'] == subject)
-                   and (not topic or q['topic'] == topic)
-                   and school_class in q.get('classes', list(range(1, 12)))]
-    items = [q for q in topic_items if q.get('difficulty', 'basic') == difficulty]
-    # A subject-wide session takes questions from all grades' versions of each
-    # topic, allowing practice to continue while new class-specific items are added.
-    if subject and not topic:
-        items = [q for q in QUESTIONS if q['subject'] == subject]
-    question_cap = min(limit, 100) if subject and not topic else min(limit, 20)
-    if not items and topic_items:
-        # Reuse the nearest available tier for intermediate classes until their
-        # grade-specific question bank is expanded.
-        closest_rank = {'basic': 0, 'intermediate': 1, 'advanced': 2}
-        items = sorted(topic_items, key=lambda q: abs(closest_rank[q.get('difficulty', 'basic')] - closest_rank[difficulty]))
-        difficulty_label = f'{difficulty_label} · повторение темы'
+    # Focused-topic practice includes every authored question for that topic,
+    # even when its examples were prepared for adjacent grades or levels.
+    # This avoids filtering the practice set down to a single class-specific item.
+    if topic:
+        items = [q for q in QUESTIONS if q['subject'] == subject and q['topic'] == topic]
+        if any(school_class not in q.get('classes', list(range(1, 12))) for q in items):
+            difficulty_label = f'{difficulty_label} · подборка по теме для разных уровней'
+    else:
+        topic_items = [q for q in QUESTIONS
+                       if (not subject or q['subject'] == subject)
+                       and school_class in q.get('classes', list(range(1, 12)))]
+        items = [q for q in topic_items if q.get('difficulty', 'basic') == difficulty]
+        # Subject-wide practice takes questions from all grades' versions.
+        if subject:
+            items = [q for q in QUESTIONS if q['subject'] == subject]
+    question_cap = min(limit, 100)
     random.shuffle(items)
     response = [{**{k: v for k, v in q.items() if k not in ('answer', 'explanation', 'classes', 'difficulty')},
                  'difficulty_label': difficulty_label, 'class': school_class,
                  'question_level': q.get('difficulty', 'basic')}
                 for q in items[:question_cap]]
-    # A topic remains available for each advertised grade; when there is no
-    # dedicated tier yet, include its nearest available example as a preview.
     if not response and subject and topic:
         preview = [q for q in QUESTIONS if q['subject'] == subject and q['topic'] == topic]
         if preview:
@@ -269,7 +267,7 @@ def quiz():
             response = [{**{k: v for k, v in nearest.items() if k not in ('answer', 'explanation', 'classes', 'difficulty')},
                          'difficulty_label': f'{difficulty_label} · подготовка по теме', 'class': school_class,
                          'question_level': nearest.get('difficulty', 'basic')}]
-    return jsonify(response[:question_cap])
+    return jsonify(response)
 
 
 @app.post('/api/check')
@@ -293,6 +291,4 @@ def check():
 
 
 if __name__ == '__main__':
-    # Render supplies PORT; retain a local default for development.
-    import os
-    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)), debug=False)
+    app.run(debug=True)
