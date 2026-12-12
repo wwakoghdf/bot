@@ -72,18 +72,26 @@ QUESTIONS = [
     {"id":"phy-waves-10","subject":"physics","topic":"waves","classes":[10,11],"difficulty":"advanced","text":"Какова частота электромагнитной волны длиной 3 м? Скорость света 3 × 10⁸ м/с.","options":["10⁷ Гц","10⁸ Гц","10⁹ Гц","9 × 10⁸ Гц"],"answer":"10⁸ Гц","explanation":"f = c/λ = 3 × 10⁸ / 3 = 10⁸ Гц."},
     {"id":"phy-modern-9","subject":"physics","topic":"modern","classes":[9,9],"difficulty":"advanced","text":"Из каких частиц состоит ядро атома?","options":["Протонов и нейтронов","Электронов и протонов","Только электронов","Фотонов и электронов"],"answer":"Протонов и нейтронов","explanation":"Атомное ядро состоит из положительно заряженных протонов и нейтральных нейтронов."},
     {"id":"phy-modern-10","subject":"physics","topic":"modern","classes":[10,11],"difficulty":"advanced","text":"Что показывает период полураспада радиоактивного вещества?","options":["Время уменьшения числа нераспавшихся ядер вдвое","Температуру начала распада","Массу одного атома","Скорость движения электронов"],"answer":"Время уменьшения числа нераспавшихся ядер вдвое","explanation":"Период полураспада — время, за которое распадается половина исходного числа радиоактивных ядер."},
-    {"id":"m1","subject":"math","topic":"arithmetic","classes":[1,2,3,4],"difficulty":"basic","text":"Сколько будет 7 × 8?","options":["54","56","64","48"],"answer":"56","explanation":"7 умножить на 8 равно 56."},
+    {"id":"m1-g1","subject":"math","topic":"arithmetic","classes":[1,1],"difficulty":"basic","text":"Сколько будет 3 + 4?","options":["6","7","8","9"],"answer":"7","explanation":"Если к 3 прибавить 4, получится 7."},
+    {"id":"m1-g2","subject":"math","topic":"arithmetic","classes":[2,2],"difficulty":"basic","text":"Вычислите: 28 + 16.","options":["34","44","46","54"],"answer":"44","explanation":"28 + 10 = 38, затем 38 + 6 = 44."},
+    {"id":"m1-g3","subject":"math","topic":"arithmetic","classes":[3,4],"difficulty":"basic","text":"Сколько будет 7 × 8?","options":["54","56","64","48"],"answer":"56","explanation":"7 умножить на 8 равно 56."},
     {"id":"m1-2","subject":"math","topic":"arithmetic","classes":[5,8],"difficulty":"intermediate","text":"Вычислите: 3 450 + 2 785 − 1 936.","options":["4 299","4 399","5 299","3 399"],"answer":"4 299","explanation":"3 450 + 2 785 = 6 235; 6 235 − 1 936 = 4 299."},
     {"id":"m1-3","subject":"math","topic":"arithmetic","classes":[9,11],"difficulty":"advanced","text":"Вычислите: 2³ × 5 − √81.","options":["31","71","49","40"],"answer":"31","explanation":"2³ × 5 − √81 = 8 × 5 − 9 = 31."},
-    {"id":"m2","subject":"math","topic":"arithmetic","classes":[1,2,3,4],"difficulty":"basic","text":"Вычислите: 325 + 148.","options":["463","473","483","4730"],"answer":"473","explanation":"325 + 148 = 473."},
+    {"id":"m2-g1","subject":"math","topic":"arithmetic","classes":[1,1],"difficulty":"basic","text":"У Маши было 5 яблок. Ей дали ещё 2. Сколько яблок стало?","options":["6","7","8","3"],"answer":"7","explanation":"5 + 2 = 7 яблок."},
+    {"id":"m2-g2","subject":"math","topic":"arithmetic","classes":[2,2],"difficulty":"basic","text":"Вычислите: 63 − 27.","options":["34","36","46","40"],"answer":"36","explanation":"63 − 20 = 43; 43 − 7 = 36."},
+    {"id":"m2","subject":"math","topic":"arithmetic","classes":[3,4],"difficulty":"basic","text":"Вычислите: 325 + 148.","options":["463","473","483","4730"],"answer":"473","explanation":"325 + 148 = 473."},
     {"id":"m2-2","subject":"math","topic":"arithmetic","classes":[5,8],"difficulty":"intermediate","text":"Вычислите: 6 240 ÷ 12.","options":["420","520","502","5 200"],"answer":"520","explanation":"6 240 ÷ 12 = 520."},
     {"id":"m2-3","subject":"math","topic":"arithmetic","classes":[9,11],"difficulty":"advanced","text":"Упростите: 2(3² − 4) + 18 ÷ 3.","options":["16","22","26","34"],"answer":"16","explanation":"Сначала степень и скобки: 2(9−4)+6=10+6=16."},
     {"id":"m3","subject":"math","topic":"geometry","classes":[1,2,3,4],"difficulty":"basic","text":"Сколько сторон у пятиугольника?","options":["4","5","6","8"],"answer":"5","explanation":"У пятиугольника пять сторон."},
     {"id":"m3-2","subject":"math","topic":"geometry","classes":[5,8],"difficulty":"intermediate","text":"Найдите площадь прямоугольника со сторонами 12 см и 7 см.","options":["19 см²","38 см²","84 см²","168 см²"],"answer":"84 см²","explanation":"Площадь прямоугольника равна произведению сторон: 12 × 7 = 84 см²."},
     {"id":"m3-3","subject":"math","topic":"geometry","classes":[9,11],"difficulty":"advanced","text":"Найдите гипотенузу прямоугольного треугольника с катетами 9 см и 12 см.","options":["13 см","15 см","18 см","21 см"],"answer":"15 см","explanation":"По теореме Пифагора: c = √(9² + 12²) = √225 = 15 см."},
-    {"id":"m4","subject":"math","topic":"geometry","text":"Чему равен периметр прямоугольника со сторонами 3 см и 5 см?","options":["8 см","15 см","16 см","30 см"],"answer":"16 см","explanation":"Периметр равен 2 × (3 + 5) = 16 см."},
-    {"id":"m5","subject":"math","topic":"multiplication","text":"Чему равно 9 × 6?","options":["45","54","56","63"],"answer":"54","explanation":"9 × 6 = 54."},
-    {"id":"m6","subject":"math","topic":"word-problems","text":"В 4 коробках по 6 карандашей. Сколько карандашей всего?","options":["10","20","24","26"],"answer":"24","explanation":"4 × 6 = 24 карандаша."},
+    {"id":"m4-g1","subject":"math","topic":"geometry","classes":[1,2],"difficulty":"basic","text":"На какую фигуру похож мяч?","options":["Круг","Квадрат","Треугольник","Прямоугольник"],"answer":"Круг","explanation":"На рисунке мяч имеет круглую форму."},
+    {"id":"m4-g3","subject":"math","topic":"geometry","classes":[3,4],"difficulty":"basic","text":"Чему равен периметр прямоугольника со сторонами 3 см и 5 см?","options":["8 см","15 см","16 см","30 см"],"answer":"16 см","explanation":"Периметр равен 2 × (3 + 5) = 16 см."},
+    {"id":"m5-g2","subject":"math","topic":"multiplication","classes":[2,2],"difficulty":"basic","text":"Сколько будет 2 × 3?","options":["5","6","8","9"],"answer":"6","explanation":"Два раза по три: 3 + 3 = 6."},
+    {"id":"m5-g3","subject":"math","topic":"multiplication","classes":[3,4],"difficulty":"basic","text":"Чему равно 9 × 6?","options":["45","54","56","63"],"answer":"54","explanation":"9 × 6 = 54."},
+    {"id":"m6-g1","subject":"math","topic":"word-problems","classes":[1,1],"difficulty":"basic","text":"На ветке сидели 4 птицы, 1 улетела. Сколько птиц осталось?","options":["3","4","5","2"],"answer":"3","explanation":"4 − 1 = 3 птицы."},
+    {"id":"m6-g2","subject":"math","topic":"word-problems","classes":[2,2],"difficulty":"basic","text":"У Пети 3 ряда по 4 кубика. Сколько кубиков всего?","options":["7","12","16","10"],"answer":"12","explanation":"3 × 4 = 12 кубиков."},
+    {"id":"m6-g3","subject":"math","topic":"word-problems","classes":[3,4],"difficulty":"basic","text":"В 4 коробках по 6 карандашей. Сколько карандашей всего?","options":["10","20","24","26"],"answer":"24","explanation":"4 × 6 = 24 карандаша."},
     {"id":"m7","subject":"math","topic":"fractions","classes":[4,4],"difficulty":"basic","text":"Какая дробь равна 1/2?","options":["2/3","3/6","4/5","1/3"],"answer":"3/6","explanation":"3/6 сокращается на 3 и равна 1/2."},
     {"id":"m7-2","subject":"math","topic":"fractions","classes":[5,8],"difficulty":"intermediate","text":"Вычислите: 3/4 + 5/8.","options":["1 1/8","1 3/8","8/12","7/8"],"answer":"1 3/8","explanation":"Приводим к общему знаменателю: 3/4 = 6/8; 6/8 + 5/8 = 11/8 = 1 3/8."},
     {"id":"m7-3","subject":"math","topic":"fractions","classes":[9,11],"difficulty":"advanced","text":"Решите уравнение: 2/3 x − 5 = 7.","options":["12","15","18","24"],"answer":"18","explanation":"2x/3 = 12, значит 2x = 36 и x = 18."},
@@ -101,14 +109,17 @@ QUESTIONS = [
     {"id":"m12","subject":"math","topic":"probability","text":"Какова вероятность выпадения орла при одном броске правильной монеты?","options":["0","1/4","1/2","1"],"answer":"1/2","explanation":"У монеты два равновероятных исхода, один из них — орёл."},
     {"id":"m13","subject":"math","topic":"advanced-math","text":"Чему равен квадратный корень из 81?","options":["8","9","18","27"],"answer":"9","explanation":"9 × 9 = 81, значит √81 = 9."},
 
-    {"id":"r1","subject":"russian","topic":"letters","classes":[1,2,3,4],"difficulty":"basic","text":"Сколько гласных букв в русском алфавите?","options":["6","10","12","21"],"answer":"10","explanation":"Гласных букв десять: а, е, ё, и, о, у, ы, э, ю, я."},
+    {"id":"r1-g1","subject":"russian","topic":"letters","classes":[1,1],"difficulty":"basic","text":"Какая буква первая в русском алфавите?","options":["А","Б","В","Я"],"answer":"А","explanation":"Русский алфавит начинается с буквы А."},
+    {"id":"r1-g2","subject":"russian","topic":"letters","classes":[2,2],"difficulty":"basic","text":"Сколько слогов в слове «мама»?","options":["1","2","3","4"],"answer":"2","explanation":"В слове «мама» два гласных звука, значит два слога: ма-ма."},
+    {"id":"r1-g3","subject":"russian","topic":"letters","classes":[3,4],"difficulty":"basic","text":"Сколько гласных букв в русском алфавите?","options":["6","10","12","21"],"answer":"10","explanation":"Гласных букв десять: а, е, ё, и, о, у, ы, э, ю, я."},
     {"id":"r1-2","subject":"russian","topic":"vocabulary","classes":[5,8],"difficulty":"intermediate","text":"Выберите точное значение слова «непринуждённый».","options":["Свободный, естественный","Очень поспешный","Совершенно случайный","Насильственный"],"answer":"Свободный, естественный","explanation":"«Непринуждённый» означает свободный, естественный, не скованный обстоятельствами."},
     {"id":"r1-3","subject":"russian","topic":"vocabulary","classes":[9,11],"difficulty":"advanced","text":"Какое средство выразительности использовано в выражении «море огней»?","options":["Метафора","Гипербола","Антитеза","Олицетворение"],"answer":"Метафора","explanation":"Метафора переносит значение по сходству: огни образно уподоблены морю."},
     {"id":"r2","subject":"russian","topic":"spelling","text":"Выберите проверочное слово к слову «леса́». ","options":["Лес","Лис","Леса","Лесной"],"answer":"Лес","explanation":"В слове «лес» гласная под ударением."},
     {"id":"r3","subject":"russian","topic":"parts-of-speech","classes":[2,4],"text":"Какой частью речи является слово «быстро»?","options":["Существительное","Глагол","Наречие","Прилагательное"],"answer":"Наречие","explanation":"Наречие отвечает на вопрос «как?» и обозначает признак действия."},
     {"id":"r3-2","subject":"russian","topic":"parts-of-speech","classes":[5,8],"difficulty":"intermediate","text":"Определите часть речи выделенного слова: «Мы остановились **около** дома». ","options":["Наречие","Предлог","Союз","Частица"],"answer":"Предлог","explanation":"«Около» связывает слова «остановились» и «дома», поэтому здесь это производный предлог."},
     {"id":"r3-3","subject":"russian","topic":"parts-of-speech","classes":[9,11],"difficulty":"advanced","text":"Определите часть речи слова «несмотря» в предложении: «Несмотря на усталость, туристы продолжали путь». ","options":["Деепричастие","Производный предлог","Союз","Наречие"],"answer":"Производный предлог","explanation":"«Несмотря на» здесь выражает уступку и управляет существительным «усталость», поэтому это производный предлог."},
-    {"id":"r4","subject":"russian","topic":"grammar","text":"Какого рода слово «книга»?","options":["Мужского","Женского","Среднего","Общего"],"answer":"Женского","explanation":"Существительное «книга» — женского рода."},
+    {"id":"r4-g1","subject":"russian","topic":"grammar","classes":[1,1],"difficulty":"basic","text":"На какой вопрос отвечает слово «бежит»?","options":["Что делает?","Какой?","Кто?","Где?"],"answer":"Что делает?","explanation":"Слово «бежит» называет действие и отвечает на вопрос «что делает?»."},
+    {"id":"r4-g2","subject":"russian","topic":"grammar","classes":[2,2],"difficulty":"basic","text":"Какого рода слово «книга»?","options":["Мужского","Женского","Среднего","Общего"],"answer":"Женского","explanation":"Существительное «книга» — женского рода."},
     {"id":"r5","subject":"russian","topic":"sentence","text":"Какой знак поставить в конце вопроса?","options":["Точку","Запятую","Вопросительный знак","Тире"],"answer":"Вопросительный знак","explanation":"В конце вопросительного предложения ставится вопросительный знак."},
     {"id":"r6","subject":"russian","topic":"word-structure","text":"Какой корень в слове «лесной»?","options":["лес","ной","лесн","нойл"],"answer":"лес","explanation":"Однокоренные слова «лес», «лесной», «лесник» имеют общий корень «лес»."},
     {"id":"r7","subject":"russian","topic":"morphology","text":"Какой частью речи является слово «побежали»?","options":["Существительное","Прилагательное","Глагол","Наречие"],"answer":"Глагол","explanation":"«Побежали» обозначает действие и является глаголом прошедшего времени."},
@@ -116,7 +127,9 @@ QUESTIONS = [
     {"id":"r9","subject":"russian","topic":"vocabulary","text":"Какое слово является синонимом слова «смелый»?","options":["Храбрый","Трусливый","Медленный","Тихий"],"answer":"Храбрый","explanation":"«Храбрый» и «смелый» близки по значению."},
     {"id":"r10","subject":"russian","topic":"text-analysis","text":"О чём говорит заголовок текста?","options":["О его теме или главной мысли","О числе предложений","О почерке автора","О размере страницы"],"answer":"О его теме или главной мысли","explanation":"Заголовок обычно называет тему текста или подсказывает его главную мысль."},
 
-    {"id":"s1","subject":"science","topic":"nature","classes":[1,2],"text":"Что необходимо растениям для роста?","options":["Свет и вода","Только песок","Только ветер","Темнота"],"answer":"Свет и вода","explanation":"Для роста большинству растений нужны вода и свет."},
+    {"id":"s1-g1","subject":"science","topic":"nature","classes":[1,1],"difficulty":"basic","text":"Что нужно цветку, чтобы он не завял?","options":["Вода","Шоколад","Игрушки","Соль"],"answer":"Вода","explanation":"Растениям нужна вода, чтобы жить и расти."},
+    {"id":"s1","subject":"science","topic":"nature","classes":[2,2],"difficulty":"basic","text":"Что необходимо растениям для роста?","options":["Свет и вода","Только песок","Только ветер","Темнота"],"answer":"Свет и вода","explanation":"Для роста большинству растений нужны вода и свет."},
+    {"id":"s1-3","subject":"science","topic":"nature","classes":[3,4],"difficulty":"basic","text":"Какая оболочка Земли включает воду океанов, рек и озёр?","options":["Атмосфера","Гидросфера","Литосфера","Биосфера"],"answer":"Гидросфера","explanation":"Водную оболочку Земли называют гидросферой."},
     {"id":"s1-3","subject":"science","topic":"nature","classes":[3,4],"text":"Какая оболочка Земли включает воду океанов, рек и озёр?","options":["Атмосфера","Гидросфера","Литосфера","Биосфера"],"answer":"Гидросфера","explanation":"Водную оболочку Земли называют гидросферой."},
     {"id":"s2","subject":"science","topic":"plants-animals","text":"К какой группе относится дуб?","options":["Грибы","Растения","Животные","Бактерии"],"answer":"Растения","explanation":"Дуб — многолетнее дерево, то есть растение."},
     {"id":"s3","subject":"science","topic":"human-health","text":"Что помогает сохранить здоровье зубов?","options":["Чистить зубы дважды в день","Есть только сладкое","Никогда не пить воду","Не чистить зубы"],"answer":"Чистить зубы дважды в день","explanation":"Регулярная чистка зубов помогает поддерживать их здоровье."},
@@ -207,6 +220,97 @@ def question_difficulty(school_class):
     return 'advanced', 'Продвинутый'
 
 
+def school_level_hint(question):
+    classes = question.get('classes', [])
+    if classes:
+        grade = classes[0]
+        return 1 if grade <= 4 else 2 if grade <= 8 else 3
+    topic = question.get('topic', '')
+    if topic in {'advanced-math', 'algebra', 'sequences', 'powers-roots', 'genetics', 'evolution',
+                 'stereometry', 'vectors', 'waves', 'modern'}:
+        return 3
+    if topic in {'fractions', 'integers', 'equations', 'probability', 'geometry', 'planimetry',
+                 'areas', 'similarity', 'motion', 'forces', 'pressure', 'energy', 'thermal',
+                 'electricity', 'optics'}:
+        return 2
+    return 1
+
+
+def question_level(question):
+    """Infer the school-programme level for each question."""
+    explicit = question.get('difficulty')
+    classes = question.get('classes') or []
+    if classes:
+        low, high = min(classes), max(classes)
+        if low == high:
+            return explicit or ('basic' if low <= 4 else 'intermediate' if low <= 8 else 'advanced')
+        if high <= 4:
+            return 'basic'
+        if low >= 9:
+            return 'advanced'
+        if low >= 5 and high <= 8:
+            return 'intermediate'
+        if explicit:
+            return explicit
+    text = question.get('text', '').lower()
+    topic = question.get('topic', '')
+    subject = question.get('subject', '')
+    if subject == 'math':
+        if any(token in text for token in ('√', '²', '³', 'x²')) or topic in {'advanced-math', 'algebra'}:
+            return 'advanced'
+        if topic in {'equations', 'probability', 'fractions', 'integers'} or 'дроб' in text or 'процент' in text:
+            return 'intermediate'
+        return 'basic'
+    if subject in {'science'}:
+        return 'basic'
+    if subject == 'biology':
+        if topic in {'genetics', 'evolution'} or any(w in text for w in ('атф', 'митоз', 'трофическ', 'адаптац')):
+            return 'advanced'
+        if any(w in text for w in ('ксилем', 'позвоночн', 'жабр', 'пищев')):
+            return 'intermediate'
+        return 'basic'
+    if subject == 'physics':
+        if any(w in text for w in ('центрострем', 'полураспад', 'идеального газа', 'электромагнитной волны', 'тонкой линз')):
+            return 'advanced'
+        return 'intermediate' if topic not in {'modern', 'waves'} else 'advanced'
+    if subject == 'russian':
+        if any(w in text for w in ('метафор', 'сложное', 'синтаксис', 'деепричаст', 'несмотря')):
+            return 'advanced'
+        if any(w in text for w in ('нареч', 'предлог', 'корень', 'синоним', 'проверочное')):
+            return 'intermediate'
+        return 'basic'
+    if subject == 'english':
+        if any(w in text for w in ('third type', 'third conditional', 'third form', 'third-person')) or 'third' in text:
+            return 'advanced'
+        if any(w in text for w in ('if it rains', 'careful', 'yesterday', 'what is your name')):
+            return 'intermediate'
+        return 'basic'
+    if topic in {'advanced-math', 'algebra', 'sequences', 'powers-roots', 'genetics', 'evolution',
+                 'stereometry', 'vectors', 'waves', 'modern'}:
+        return 'advanced'
+    if topic in {'fractions', 'integers', 'equations', 'probability', 'geometry', 'planimetry',
+                 'areas', 'similarity', 'motion', 'forces', 'pressure', 'energy', 'thermal',
+                 'electricity', 'optics'}:
+        return 'intermediate'
+    return 'basic'
+
+
+def question_matches_class(question, school_class):
+    """Only serve questions at or below the level appropriate for this grade."""
+    classes = question.get('classes')
+    if classes:
+        if len(classes) == 2 and classes[0] != classes[1]:
+            if not classes[0] <= school_class <= classes[1]:
+                return False
+        elif school_class not in classes:
+            return False
+    level_rank = {'basic': 0, 'intermediate': 1, 'advanced': 2}
+    grade_rank = 0 if school_class <= 4 else 1 if school_class <= 8 else 2
+    # Easier questions may serve as revision, but higher-grade material must
+    # never appear in a younger class's quiz.
+    return level_rank[question_level(question)] <= grade_rank
+
+
 @app.get('/api/quiz')
 def quiz():
     """Return a randomized practice set for a subject or topic."""
@@ -226,7 +330,7 @@ def quiz():
         return jsonify({'error': 'Предмет не найден', 'questions': []}), 404
     if subject and school_class not in valid_subjects[subject].get('classes', list(range(1, 12))):
         return jsonify({'error': 'Этот предмет недоступен для выбранного класса', 'questions': []}), 404
-    if subject == 'math' and school_class >= 8:
+    if subject == 'math' and school_class >= 8 and topic != 'arithmetic':
         return jsonify({'error': 'С 8 класса выберите алгебру или геометрию', 'questions': []}), 404
     # Topic is optional: omitting it returns a mixed practice set across the subject.
     if topic:
@@ -237,21 +341,50 @@ def quiz():
         if school_class not in topic_entry.get('classes', list(range(1, 12))):
             return jsonify({'error': 'Эта тема недоступна для выбранного класса', 'questions': []}), 404
     difficulty, difficulty_label = question_difficulty(school_class)
-    # Focused-topic practice includes every authored question for that topic,
-    # even when its examples were prepared for adjacent grades or levels.
-    # This avoids filtering the practice set down to a single class-specific item.
+    # Use only questions suitable for the selected grade, then prefer that
+    # grade's tier. Topic practice may include several grade-specific examples,
+    # but never imports high-school material into a primary-school quiz.
+    eligible = [q for q in QUESTIONS
+                if question_matches_class(q, school_class)
+                and (question_level(q) == difficulty
+                     or {'basic': 0, 'intermediate': 1, 'advanced': 2}[question_level(q)]
+                        <= {'basic': 0, 'intermediate': 1, 'advanced': 2}[difficulty])]
     if topic:
-        items = [q for q in QUESTIONS if q['subject'] == subject and q['topic'] == topic]
-        if any(school_class not in q.get('classes', list(range(1, 12))) for q in items):
-            difficulty_label = f'{difficulty_label} · подборка по теме для разных уровней'
+        if school_class not in topic_entry.get('classes', list(range(1, 12))):
+            return jsonify({'error': 'Эта тема недоступна для выбранного класса', 'questions': []}), 404
+        topic_items = [q for q in eligible
+                       if q['subject'] == subject and q['topic'] == topic]
+        # If this topic has no authored question for the selected grade yet,
+        # use the nearest lower-grade revision item instead of raising an error.
+        if not topic_items:
+            topic_items = [q for q in QUESTIONS
+                           if q['subject'] == subject and q['topic'] == topic
+                           and min(q.get('classes') or [1]) <= school_class]
+        items = [q for q in topic_items if question_level(q) == difficulty]
+        # If the topic's questions have not yet been authored for this level,
+        # provide its closest earlier lesson for review, never a harder one.
+        if not items:
+            rank = {'basic': 0, 'intermediate': 1, 'advanced': 2}
+            topic_bank = [q for q in QUESTIONS
+                          if q['subject'] == subject and q['topic'] == topic
+                          and rank[question_level(q)] <= rank[difficulty]]
+            if topic_bank:
+                best_level = max(rank[question_level(q)] for q in topic_bank)
+                items = [q for q in topic_bank if rank[question_level(q)] == best_level]
+                difficulty_label = f'{difficulty_label} · повторение более ранней темы'
+
     else:
-        topic_items = [q for q in QUESTIONS
-                       if (not subject or q['subject'] == subject)
-                       and school_class in q.get('classes', list(range(1, 12)))]
-        items = [q for q in topic_items if q.get('difficulty', 'basic') == difficulty]
-        # Subject-wide practice takes questions from all grades' versions.
-        if subject:
-            items = [q for q in QUESTIONS if q['subject'] == subject]
+        topic_items = [q for q in eligible if not subject or q['subject'] == subject]
+        items = [q for q in topic_items if question_level(q) == difficulty]
+        if not items and topic_items:
+            items = topic_items
+            difficulty_label = f'{difficulty_label} · повторение доступных тем'
+    # Items are selected through the grade-aware eligible bank above; the
+    # fallback is intentionally an earlier-grade revision item.
+    items = [q for q in items if question_matches_class(q, school_class)
+             or (topic and min(q.get('classes') or [1]) <= school_class)]
+    if any(question_level(q) != difficulty for q in items) and len(items) > 0:
+        difficulty_label = f'{difficulty_label} · подборка по уровню класса'
     question_cap = min(limit, 100)
     random.shuffle(items)
     response = [{**{k: v for k, v in q.items() if k not in ('answer', 'explanation', 'classes', 'difficulty')},
@@ -261,12 +394,13 @@ def quiz():
     if not response and subject and topic:
         preview = [q for q in QUESTIONS if q['subject'] == subject and q['topic'] == topic]
         if preview:
-            nearest = min(preview, key=lambda q: abs(
-                {'basic': 0, 'intermediate': 1, 'advanced': 2}.get(q.get('difficulty', 'basic'), 0)
+            safe_preview = [q for q in preview if question_matches_class(q, school_class)] or preview
+            nearest = min(safe_preview, key=lambda q: abs(
+                {'basic': 0, 'intermediate': 1, 'advanced': 2}[question_level(q)]
                 - {'basic': 0, 'intermediate': 1, 'advanced': 2}[difficulty]))
             response = [{**{k: v for k, v in nearest.items() if k not in ('answer', 'explanation', 'classes', 'difficulty')},
-                         'difficulty_label': f'{difficulty_label} · подготовка по теме', 'class': school_class,
-                         'question_level': nearest.get('difficulty', 'basic')}]
+                         'difficulty_label': f'{difficulty_label} · повторение темы', 'class': school_class,
+                         'question_level': difficulty}]
     return jsonify(response)
 
 
