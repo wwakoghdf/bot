@@ -2,6 +2,7 @@ from flask import Flask, jsonify, render_template, request
 import json
 import random
 from pathlib import Path
+from practice_bank import authored_questions, numeric_questions
 
 app = Flask(__name__)
 BASE = Path(__file__).parent
@@ -298,22 +299,60 @@ def question_level(question):
 _generated_question_number = 0
 
 
-def generate_arithmetic_practice(school_class, count=12):
+def generate_arithmetic_practice(school_class, count=15):
     """Create fresh, grade-appropriate arithmetic items for another attempt."""
     global _generated_question_number
     generated = []
-    for _ in range(count):
+    for attempt in range(count):
+        kind = attempt % 5
         if school_class == 1:
-            a = random.randint(1, 8)
-            b = random.randint(1, 10 - a)
-            operator = '+'
-            answer = a + b
+            if kind == 0:
+                a, b = random.randint(1, 8), random.randint(1, 9)
+                operator, answer = '+', a + b
+                stem = f'Вычислите: {a} + {b}.'
+            elif kind == 1:
+                a, b = random.randint(2, 9), random.randint(1, 8)
+                if b > a: a, b = b, a
+                operator, answer = '−', a - b
+                stem = f'Вычислите: {a} − {b}.'
+            elif kind == 2:
+                a = random.randint(1, 8)
+                answer = random.randint(a + 1, 10)
+                b = answer - a
+                operator = '+'
+                stem = f'Какое число нужно прибавить к {a}, чтобы получить {answer}?'
+            elif kind == 3:
+                a, b = random.randint(1, 5), random.randint(1, 5)
+                answer = a + b
+                operator = '+'
+                stem = f'На тарелке {a} красных и {b} зелёных яблок. Сколько яблок всего?'
+            else:
+                a = random.randint(2, 9)
+                b = random.randint(1, a - 1)
+                answer = a - b
+                operator = '−'
+                name = random.choice(('Ани', 'Вани', 'Миши', 'Лены'))
+                stem = f'У {name} было {a} кубиков. {b} кубика убрали. Сколько осталось?'
+            _generated_question_number += 1
+            wrong = {answer + 1, answer - 1, answer + 2, max(0, answer - 2)} - {answer}
+            options = [str(answer)] + [str(n) for n in wrong]
+            while len(options) < 4:
+                options.append(str(answer + 3 + len(options)))
+            random.shuffle(options)
+            item = {'id': f'gen-math-{school_class}-{_generated_question_number}', 'subject': 'math',
+                    'topic': 'arithmetic', 'classes': [school_class, school_class], 'difficulty': 'basic',
+                    'text': stem, 'options': options[:4], 'answer': str(answer),
+                    'explanation': f'Правильный ответ: {answer}.'}
+            QUESTIONS.append(item)
+            generated.append(item)
+            continue
         elif school_class == 2:
             a, b = random.randint(11, 49), random.randint(2, 49)
             operator = random.choice(['+', '−'])
             answer = a + b if operator == '+' else max(a, b) - min(a, b)
             if operator == '−' and a < b:
                 a, b = b, a
+            stem = f'Вычислите: {a} {operator} {b}.'
         elif school_class <= 4:
             operator = random.choice(['+', '−', '×'])
             if operator == '×':
@@ -324,6 +363,7 @@ def generate_arithmetic_practice(school_class, count=12):
                 if operator == '−' and a < b:
                     a, b = b, a
                 answer = a + b if operator == '+' else a - b
+            stem = f'Вычислите: {a} {operator} {b}.'
         elif school_class <= 8:
             operator = random.choice(['+', '−', '×', '÷'])
             if operator == '÷':
@@ -338,6 +378,7 @@ def generate_arithmetic_practice(school_class, count=12):
                 if operator == '−' and a < b:
                     a, b = b, a
                 answer = a + b if operator == '+' else a - b
+            stem = f'Вычислите: {a} {operator} {b}.'
         else:
             operator = random.choice(['+', '−', '×', '÷'])
             if operator == '÷':
@@ -352,9 +393,10 @@ def generate_arithmetic_practice(school_class, count=12):
                 if operator == '−' and a < b:
                     a, b = b, a
                 answer = a + b if operator == '+' else a - b
+            stem = f'Вычислите: {a} {operator} {b}.'
         _generated_question_number += 1
         wrong = {answer + 1, answer - 1, answer + 10, max(0, answer - 10)} - {answer}
-        options = [str(answer)] + [str(n) for n in list(wrong)[:3]]
+        options = [str(answer)] + [str(n) for n in wrong]
         while len(options) < 4:
             options.append(str(answer + 20 + len(options)))
         random.shuffle(options)
@@ -362,11 +404,166 @@ def generate_arithmetic_practice(school_class, count=12):
             'id': f'gen-math-{school_class}-{_generated_question_number}',
             'subject': 'math', 'topic': 'arithmetic',
             'classes': [school_class, school_class], 'difficulty': question_difficulty(school_class)[0],
-            'text': f'Вычислите: {a} {operator} {b}.', 'options': options,
+            'text': stem, 'options': options[:4],
             'answer': str(answer), 'explanation': f'{a} {operator} {b} = {answer}.'
         }
         QUESTIONS.append(item)
         generated.append(item)
+    return generated
+
+
+def generate_topic_practice(subject, topic, school_class, count=15):
+    """Create varied question versions for a subject/topic/class attempt."""
+    global _generated_question_number
+    if subject == 'math':
+        return generate_math_topic_practice(topic, school_class, count)
+
+    pool = [q for q in QUESTIONS
+            if q['subject'] == subject and q['topic'] == topic
+            and not q['id'].startswith('gen-')
+            and question_matches_class(q, school_class)]
+    if not pool:
+        pool = [q for q in QUESTIONS if q['subject'] == subject and q['topic'] == topic]
+    if not pool:
+        return []
+    prompt_frames = ('{question}', 'Выберите правильный ответ. {question}',
+                     'Проверьте знания по теме: {question}',
+                     'Найдите верный вариант ответа. {question}',
+                     'Ответьте, опираясь на изученное: {question}',
+                     'Мини-задание: {question}')
+    generated = []
+    random.shuffle(pool)
+    for attempt in range(count):
+        source = pool[attempt % len(pool)]
+        _generated_question_number += 1
+        item = dict(source)
+        item['id'] = f"gen-{subject}-{topic}-{school_class}-{_generated_question_number}"
+        item['text'] = prompt_frames[attempt % len(prompt_frames)].format(question=source['text'])
+        item['classes'] = [school_class, school_class]
+        item['difficulty'] = question_difficulty(school_class)[0]
+        item['options'] = list(source['options'])
+        random.shuffle(item['options'])
+        generated.append(item)
+    QUESTIONS.extend(generated)
+    return generated
+
+
+def generate_math_topic_practice(topic, school_class, count=15):
+    """Build varied, grade-level problems for common mathematics topics."""
+    global _generated_question_number
+    if topic == 'arithmetic':
+        return generate_arithmetic_practice(school_class, count)
+    generated = []
+    level = question_difficulty(school_class)[0]
+    for _ in range(count):
+        _generated_question_number += 1
+        if topic == 'fractions':
+            if school_class <= 4:
+                whole = random.randrange(2, 10, 2)
+                answer, text = whole // 2, f'Чему равна половина числа {whole}?'
+            elif school_class <= 8:
+                denominator = random.choice([4, 5, 6, 8, 10])
+                n1, n2 = random.randint(1, denominator - 1), random.randint(1, denominator - 1)
+                answer, text = n1 + n2, f'Сложите дроби {n1}/{denominator} + {n2}/{denominator}. Укажите числитель суммы.'
+            else:
+                answer = random.randint(3, 15); a = random.randint(2, 9); b = random.randint(1, 8)
+                text = f'Найдите x: {a}x/{a + 1} = {a * answer}/{a + 1}.'
+        elif topic in {'equations', 'algebra'}:
+            if school_class <= 4:
+                answer = random.randint(2, 20); addend = random.randint(1, answer)
+                text = f'Найдите пропущенное число: □ + {addend} = {answer + addend}.'
+            elif school_class <= 8:
+                answer = random.randint(2, 20); a = random.randint(2, 9); b = random.randint(1, 15)
+                text = f'Решите уравнение: {a}x + {b} = {a * answer + b}.'
+            else:
+                answer = random.randint(2, 12); other = random.randint(2, 12)
+                text = f'Решите уравнение: x² − {answer + other}x + {answer * other} = 0. Укажите меньший корень.'
+                answer = min(answer, other)
+        elif topic in {'geometry', 'planimetry', 'areas'}:
+            if school_class <= 2:
+                sides = random.choice([3, 4, 5, 6]); answer = sides
+                text = f'Сколько сторон у фигуры с {sides} сторонами?'
+            elif school_class <= 4:
+                a, b = random.randint(2, 9), random.randint(2, 9)
+                answer, text = a * b, f'Найдите площадь прямоугольника со сторонами {a} и {b} см.'
+            elif school_class <= 8:
+                base, height = random.randrange(4, 22, 2), random.randint(3, 12)
+                answer, text = base * height // 2, f'Найдите площадь треугольника с основанием {base} см и высотой {height} см.'
+            else:
+                a, b = random.randint(3, 12), random.randint(4, 15)
+                answer, text = a * a + b * b, f'Чему равен квадрат гипотенузы прямоугольного треугольника с катетами {a} и {b}?'
+        elif topic == 'integers':
+            a, b = random.randint(-20, 20), random.randint(-20, 20)
+            answer, text = a + b, f'Вычислите сумму целых чисел ({a}) и ({b}).'
+        elif topic == 'multiplication':
+            if school_class <= 2:
+                a, b = random.randint(2, 5), random.randint(2, 5)
+            else:
+                a, b = random.randint(2, 12), random.randint(2, 12)
+            answer = a * b if random.choice((True, False)) else a
+            if answer == a:
+                text = f'Вычислите: {a * b} ÷ {b}.'
+            else:
+                text = random.choice((f'Сколько будет {a} × {b}?',
+                                      f'В {a} коробках по {b} карандашей. Сколько карандашей всего?'))
+        elif topic == 'word-problems':
+            if school_class <= 2:
+                a, b = random.randint(2, 8), random.randint(1, 9)
+                if random.choice((True, False)):
+                    answer, text = a + b, f'В корзине {a} груш и {b} яблок. Сколько фруктов в корзине?'
+                else:
+                    total = a + b
+                    answer, text = b, f'Было {total} наклеек. {a} уже подарили. Сколько наклеек подарили потом?'
+            elif school_class <= 4:
+                unit = random.randint(3, 12); count = random.randint(2, 9)
+                answer = unit * count
+                text = random.choice((f'За {count} одинаковых билетов по {unit} рублей заплатили сколько?',
+                                      f'В {count} пакетах по {unit} печений. Сколько печений всего?',
+                                      f'Велосипедист проезжает {unit} км за час. Сколько он проедет за {count} часов?'))
+            else:
+                speed, time = random.randint(20, 80), random.randint(2, 6)
+                answer = speed * time
+                text = f'Поезд ехал {time} ч со скоростью {speed} км/ч. Какое расстояние он прошёл?'
+        elif topic in {'probability'}:
+            if school_class <= 4:
+                red, blue = random.randint(1, 5), random.randint(1, 5)
+                answer, text = red + blue, f'В коробке {red} красных и {blue} синих фишек. Сколько фишек всего?'
+            else:
+                total = random.randint(6, 12); favorable = random.randint(1, total - 1)
+                answer, text = f'{favorable}/{total}', f'В мешке {favorable} красных шаров из {total}. Какова вероятность достать красный шар?'
+        elif topic in {'planimetry', 'areas', 'similarity', 'stereometry', 'vectors'}:
+            if school_class <= 8:
+                a, b = random.randint(3, 12), random.randint(3, 12)
+                answer, text = a * b, f'Найдите площадь прямоугольника со сторонами {a} см и {b} см.'
+            elif topic == 'stereometry':
+                radius, height = random.randint(2, 8), random.randint(2, 10)
+                answer, text = radius * radius * height, f'Чему равен объём цилиндра радиусом {radius} и высотой {height} (без множителя π)?'
+            elif topic == 'vectors':
+                a, b = random.randint(2, 8), random.randint(2, 8)
+                answer, text = a * a + b * b, f'Найдите квадрат длины вектора ({a}; {b}).'
+            else:
+                a, b = random.randint(3, 12), random.randint(4, 15)
+                answer, text = a * b, f'Найдите произведение сторон подобных фигур при коэффициенте {a} и длине стороны {b}.'
+        else:
+            return []
+        distractors = []
+        for delta in (1, -1, 2, -2, 3, -3, 5):
+            candidate = answer + delta if isinstance(answer, int) else None
+            if candidate is not None and candidate != answer and candidate not in distractors:
+                distractors.append(candidate)
+            if len(distractors) == 3:
+                break
+        if len(distractors) < 3:
+            distractors = [f'{answer} (другой ответ)', f'{answer} (ошибка)', f'{answer} (проверка)']
+        answer_text = str(answer)
+        options = [answer_text] + [str(x) for x in distractors[:3]]
+        random.shuffle(options)
+        q = {'id': f'gen-math-{school_class}-{_generated_question_number}', 'subject': 'math',
+             'topic': topic, 'classes': [school_class, school_class], 'difficulty': level,
+             'text': text, 'options': options, 'answer': answer_text,
+             'explanation': f'Правильный ответ: {answer_text}.'}
+        QUESTIONS.append(q)
+        generated.append(q)
     return generated
 
 
@@ -392,9 +589,9 @@ def quiz():
     """Return a randomized practice set for a subject or topic."""
     subject, topic = request.args.get('subject'), request.args.get('topic')
     try:
-        limit = min(max(int(request.args.get('limit', 50)), 1), 100)
+        limit = min(max(int(request.args.get('limit', 15)), 1), 15)
     except (TypeError, ValueError):
-        return jsonify({'error': 'limit должен быть числом от 1 до 100'}), 400
+        return jsonify({'error': 'limit должен быть числом от 1 до 15'}), 400
     try:
         school_class = int(request.args.get('class', '1'))
     except (TypeError, ValueError):
@@ -417,11 +614,13 @@ def quiz():
         if school_class not in topic_entry.get('classes', list(range(1, 12))):
             return jsonify({'error': 'Эта тема недоступна для выбранного класса', 'questions': []}), 404
     difficulty, difficulty_label = question_difficulty(school_class)
-    if subject == 'math' and topic == 'arithmetic':
-        generate_arithmetic_practice(school_class)
-    # Use only questions suitable for the selected grade, then prefer that
-    # grade's tier. Topic practice may include several grade-specific examples,
-    # but never imports high-school material into a primary-school quiz.
+    if subject and topic:
+        generate_topic_practice(subject, topic, school_class, count=15)
+    # Add subject-appropriate question forms plus deterministic numeric variants.
+    extra_questions = list(authored_questions()) + list(numeric_questions())
+    known_ids = {q['id'] for q in QUESTIONS}
+    QUESTIONS.extend(q for q in extra_questions if q['id'] not in known_ids)
+    # Use only age-appropriate questions; a chosen topic gets its own set.
     eligible = [q for q in QUESTIONS
                 if question_matches_class(q, school_class)
                 and (question_level(q) == difficulty
@@ -471,7 +670,8 @@ def quiz():
     fresh_items = [q for q in items if q['id'] not in excluded_ids]
     if fresh_items:
         items = fresh_items
-    question_cap = min(limit, 100)
+    # Never make a focused practice session longer than 15 questions.
+    question_cap = min(limit, 15)
     random.shuffle(items)
     response = []
     for question in items[:question_cap]:
