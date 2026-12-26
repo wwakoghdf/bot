@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, render_template, request
 import json
 import random
+import inspect
 from pathlib import Path
 from practice_bank import authored_questions, numeric_questions
 
@@ -304,81 +305,111 @@ def generate_arithmetic_practice(school_class, count=15):
     global _generated_question_number
     generated = []
     for attempt in range(count):
-        kind = attempt % 5
+        kind = attempt % 12
+        options = None
         if school_class == 1:
+            name = random.choice(('Аня', 'Ваня', 'Миша', 'Лена', 'Оля'))
+            objects = random.choice(('яблок', 'карандашей', 'кубиков', 'наклеек', 'книг'))
             if kind == 0:
                 a, b = random.randint(1, 8), random.randint(1, 9)
-                operator, answer = '+', a + b
-                stem = f'Вычислите: {a} + {b}.'
+                answer, stem = a + b, f'Вычислите: {a} + {b}.'
             elif kind == 1:
-                a, b = random.randint(2, 9), random.randint(1, 8)
+                a, b = random.randint(2, 10), random.randint(1, 8)
                 if b > a: a, b = b, a
-                operator, answer = '−', a - b
-                stem = f'Вычислите: {a} − {b}.'
+                answer, stem = a - b, f'Вычислите: {a} − {b}.'
             elif kind == 2:
-                a = random.randint(1, 8)
-                answer = random.randint(a + 1, 10)
-                b = answer - a
-                operator = '+'
+                a, answer = random.randint(1, 8), random.randint(2, 10)
+                answer = max(a, answer); b = answer-a
                 stem = f'Какое число нужно прибавить к {a}, чтобы получить {answer}?'
             elif kind == 3:
                 a, b = random.randint(1, 5), random.randint(1, 5)
-                answer = a + b
-                operator = '+'
-                stem = f'На тарелке {a} красных и {b} зелёных яблок. Сколько яблок всего?'
+                answer = a+b; stem = f'У {name} {a} {objects}, ему дали ещё {b}. Сколько стало?'
+            elif kind == 4:
+                a, b = random.randint(3, 10), random.randint(1, 6)
+                if b >= a: a=b+1
+                answer = a-b; stem = f'На ветке сидели {a} птиц, {b} улетели. Сколько осталось?'
+            elif kind == 5:
+                a, answer = random.randint(2, 8), random.randint(3, 10)
+                if a >= answer: a=answer-1
+                stem = f'Продолжите счёт: {a}, {a+1}, __.'; answer=a+2
+            elif kind == 6:
+                a, b = random.randint(1, 8), random.randint(1, 8)
+                answer=f'{a}+{b}'; stem=f'Какое выражение показывает {a} красных и {b} синих шаров вместе?'
+                options=[answer,f'{a}-{b}',f'{b}-{a}',f'{a}+{b+1}']
+            elif kind == 7:
+                a=random.randint(1,8); answer=a; stem=f'Какое число стоит между {a-1} и {a+1}?'
+            elif kind == 8:
+                a=random.randint(1,6); b=random.randint(1,4); total=a+b; answer=total
+                stem=f'У {name} было {total} {objects}. {a} отдали другу. Сколько осталось?'
+                answer=total-a
+            elif kind == 9:
+                a,b=random.randint(1,6),random.randint(1,6)
+                answer='Поровну' if a==b else 'Красных' if a>b else 'Зелёных'
+                stem=f'В коробке {a} красных и {b} зелёных карандашей. Каких больше?'
+                options=[answer,'Красных','Зелёных','Поровну']
+            elif kind == 10:
+                a=random.randint(1,8); b=random.randint(1,9-a); total=a+b; answer=b
+                stem=f'У {name} было {total} шаров. {a} — красные. Сколько остальных?'
             else:
-                a = random.randint(2, 9)
-                b = random.randint(1, a - 1)
-                answer = a - b
-                operator = '−'
-                name = random.choice(('Ани', 'Вани', 'Миши', 'Лены'))
-                stem = f'У {name} было {a} кубиков. {b} кубика убрали. Сколько осталось?'
-            _generated_question_number += 1
-            wrong = {answer + 1, answer - 1, answer + 2, max(0, answer - 2)} - {answer}
-            options = [str(answer)] + [str(n) for n in wrong]
-            while len(options) < 4:
-                options.append(str(answer + 3 + len(options)))
+                answer=random.randint(1,10); a=random.randint(1,answer); b=answer-a
+                stem=f'Какие два числа можно сложить, чтобы получить {answer}?'
+                options=[f'{a} и {b}',f'{answer} и {answer}',f'{a} и {answer}',f'{b} и {answer+1}']
+            if options is None or len(options)!=4:
+                if isinstance(answer, int):
+                    wrong = list(dict.fromkeys([answer+1, max(0,answer-1),answer+2,max(0,answer-2)]))[:3]
+                    options=[str(answer)]+[str(n) for n in wrong]
+                else:
+                    options=[answer,'Другой вариант','Оба поровну','Недостаточно данных']
+                while len(options)<4: options.append(str(answer+3+len(options)))
             random.shuffle(options)
-            item = {'id': f'gen-math-{school_class}-{_generated_question_number}', 'subject': 'math',
-                    'topic': 'arithmetic', 'classes': [school_class, school_class], 'difficulty': 'basic',
-                    'text': stem, 'options': options[:4], 'answer': str(answer),
-                    'explanation': f'Правильный ответ: {answer}.'}
-            QUESTIONS.append(item)
-            generated.append(item)
+            _generated_question_number += 1
+            item = {'id':f'gen-math-{school_class}-{_generated_question_number}','subject':'math',
+                    'topic':'arithmetic','classes':[1,1],'difficulty':'basic','text':stem,
+                    'options':options,'answer':str(answer),'explanation':f'Правильный ответ: {answer}.'}
+            QUESTIONS.append(item);generated.append(item)
             continue
         elif school_class == 2:
-            a, b = random.randint(11, 49), random.randint(2, 49)
-            operator = random.choice(['+', '−'])
-            answer = a + b if operator == '+' else max(a, b) - min(a, b)
-            if operator == '−' and a < b:
-                a, b = b, a
-            stem = f'Вычислите: {a} {operator} {b}.'
+            kind2=attempt%6
+            if kind2==0:
+                a,b=random.randint(10,50),random.randint(1,49);answer=a+b;stem=f'Вычислите: {a}+{b}.'
+            elif kind2==1:
+                a,b=random.randint(20,90),random.randint(1,19);a=max(a,b);answer=a-b;stem=f'Вычислите: {a}−{b}.'
+            elif kind2==2:
+                a,b=random.randint(2,5),random.randint(2,5);answer=a*b;stem=f'Сколько будет {a} групп по {b}?'
+            elif kind2==3:
+                a,b=random.randint(2,5),random.randint(2,5);answer=b;stem=f'{a*b} предметов разделили поровну на {a} группы. Сколько в каждой?'
+            elif kind2==4:
+                answer=random.randint(1,100);a=random.randint(1,answer);stem=f'Какое число нужно прибавить к {a}, чтобы получить {answer}?';answer=answer-a
+            else:
+                a,b=random.randint(1,20),random.randint(1,20);answer=a+b;stem=f'У Маши {a} наклеек, у Оли {b}. Сколько всего?'
         elif school_class <= 4:
-            operator = random.choice(['+', '−', '×'])
-            if operator == '×':
-                a, b = random.randint(2, 9), random.randint(2, 9)
-                answer = a * b
+            kind3=attempt%6
+            if kind3==0:
+                a,b=random.randint(20,500),random.randint(10,250);answer=a+b;stem=f'Сложите {a} и {b}.'
+            elif kind3==1:
+                a,b=random.randint(20,500),random.randint(10,250);a=max(a,b);answer=a-b;stem=f'Вычислите разность {a} и {b}.'
+            elif kind3==2:
+                a,b=random.randint(2,9),random.randint(2,9);answer=a*b;stem=f'Сколько будет {a} × {b}?'
+            elif kind3==3:
+                b=random.randint(2,9);answer=random.randint(2,9);a=b*answer;stem=f'Разделите {a} на {b} поровну.'
+            elif kind3==4:
+                a,b=random.randint(2,8),random.randint(2,8);answer=a*b;stem=f'В {a} коробках лежат одинаковые наборы по {b} фломастеров. Сколько всего?'
             else:
-                a, b = random.randint(20, 500), random.randint(10, 250)
-                if operator == '−' and a < b:
-                    a, b = b, a
-                answer = a + b if operator == '+' else a - b
-            stem = f'Вычислите: {a} {operator} {b}.'
+                answer=random.randint(100,999);stem=f'Какое число получится, если округлить {answer} до десятков?';answer=round(answer,-1)
         elif school_class <= 8:
-            operator = random.choice(['+', '−', '×', '÷'])
-            if operator == '÷':
-                b = random.randint(2, 12)
-                answer = random.randint(2, 40)
-                a = b * answer
-            elif operator == '×':
-                a, b = random.randint(12, 99), random.randint(2, 12)
-                answer = a * b
+            kind4=attempt%6
+            if kind4==0:
+                a,b=random.randint(100,9999),random.randint(10,999);answer=a+b;stem=f'Найдите сумму {a} и {b}.'
+            elif kind4==1:
+                a,b=random.randint(100,9999),random.randint(10,999);a=max(a,b);answer=a-b;stem=f'Найдите разность {a} и {b}.'
+            elif kind4==2:
+                a,b=random.randint(12,99),random.randint(2,12);answer=a*b;stem=f'Вычислите произведение {a} и {b}.'
+            elif kind4==3:
+                b=random.randint(2,12);answer=random.randint(2,40);a=b*answer;stem=f'Разделите {a} на {b}.'
+            elif kind4==4:
+                speed,time=random.randint(20,80),random.randint(2,6);answer=speed*time;stem=f'Автобус ехал {time} часа со скоростью {speed} км/ч. Найдите путь.'
             else:
-                a, b = random.randint(100, 9999), random.randint(10, 999)
-                if operator == '−' and a < b:
-                    a, b = b, a
-                answer = a + b if operator == '+' else a - b
-            stem = f'Вычислите: {a} {operator} {b}.'
+                a,b=random.randint(10,90),random.randint(2,9);answer=a*b;stem=f'Сколько рублей стоят {a} предметов по {b} рублей каждый?'
         else:
             operator = random.choice(['+', '−', '×', '÷'])
             if operator == '÷':
@@ -405,7 +436,7 @@ def generate_arithmetic_practice(school_class, count=15):
             'subject': 'math', 'topic': 'arithmetic',
             'classes': [school_class, school_class], 'difficulty': question_difficulty(school_class)[0],
             'text': stem, 'options': options[:4],
-            'answer': str(answer), 'explanation': f'{a} {operator} {b} = {answer}.'
+            'answer': str(answer), 'explanation': f'Правильный ответ: {answer}.'
         }
         QUESTIONS.append(item)
         generated.append(item)
@@ -455,8 +486,102 @@ def generate_math_topic_practice(topic, school_class, count=15):
         return generate_arithmetic_practice(school_class, count)
     generated = []
     level = question_difficulty(school_class)[0]
-    for _ in range(count):
+    templates = []
+    if topic == 'fractions':
+        if school_class <= 4:
+            templates = [('Чему равна половина числа {even}?', lambda even: str(even//2)),
+                         ('Чему равна четверть числа {four}?', lambda four: str(four//4)),
+                         ('Сколько половинок в целом яблоке?', lambda: '2'),
+                         ('Какая доля больше: половина или четверть?', lambda: 'Половина')]
+        elif school_class <= 8:
+            templates = [('Какую часть составляет {a} из {b}?', lambda a,b: f'{a}/{b}'),
+                         ('Сложите {a}/{d} и {c}/{d}. Укажите числитель суммы.', lambda a,c: str(a+c)),
+                         ('Найдите {p}% от {hundred}.', lambda p,hundred: str(p*hundred//100)),
+                         ('Сократите дробь {double}/{den}. Укажите числитель.', lambda double,den: str(double//2))]
+        else:
+            templates = [('Решите: {a}x/{den} = {rhs}.', lambda a,den,rhs: str(rhs*den//a)),
+                         ('Найдите {p}% от {hundred}.', lambda p,hundred: str(p*hundred//100)),
+                         ('Сложите {a}/{d} + {c}/{d}; укажите числитель.', lambda a,c: str(a+c)),
+                         ('Какова обратная величина числа {a}/{b}?', lambda a,b: f'{b}/{a}')]
+    elif topic in ('equations','algebra'):
+        if school_class <= 4:
+            templates = [('Найдите пропущенное число: □ + {a} = {total}.', lambda a,total: str(total-a)),
+                         ('Найдите пропущенное число: □ − {a} = {b}.', lambda a,b: str(a+b)),
+                         ('У {a} было несколько яблок, дали ещё {b}, стало {total}. Сколько дали?', lambda a,b,total: str(total-a)),
+                         ('Какое число больше {a} на {b}?', lambda a,b: str(a+b))]
+        elif school_class <= 8:
+            templates = [('Решите: {a}x = {product}.', lambda a,product: str(product//a)),
+                         ('Найдите x: x + {a} = {total}.', lambda a,total: str(total-a)),
+                         ('Решите: {a}x + {b} = {rhs}.', lambda a,b,rhs: str((rhs-b)//a)),
+                         ('Найдите x: {a}x − {b} = {rhs}.', lambda a,b,rhs: str((rhs+b)//a))]
+        else:
+            templates = [('Решите: x² − {sum}x + {product}=0. Укажите меньший корень.', lambda r1: str(r1)),
+                         ('Решите: {a}x = {product}.', lambda a,product: str(product//a)),
+                         ('Для функции y={a}x+{b} найдите y при x={x}.', lambda a,b,x: str(a*x+b)),
+                         ('Найдите производную f(x)={a}x²+{b}x.', lambda a,b,x: f'{2*a}x+{b}')]
+    elif topic in ('geometry','planimetry','areas'):
+        if school_class <= 2:
+            templates = [('Сколько углов у треугольника?', lambda: '3'),
+                         ('Сколько сторон у квадрата?', lambda: '4'),
+                         ('Какая фигура круглая?', lambda: 'Круг'),
+                         ('Сколько вершин у прямоугольника?', lambda: '4')]
+        elif school_class <= 4:
+            templates = [('Найдите периметр прямоугольника со сторонами {a} и {b} см.',lambda a,b:str(2*(a+b))),
+                         ('Найдите площадь прямоугольника {a} × {b} см.',lambda a,b:str(a*b)),
+                         ('У квадрата сторона {a} см. Найдите периметр.',lambda a:str(4*a)),
+                         ('У фигуры стороны {a},{b},{c},{d} см. Найдите периметр.',lambda a,b,c,d:str(a+b+c+d))]
+        elif school_class <= 8:
+            templates = [('Найдите площадь прямоугольника со сторонами {a} и {b} см.',lambda a,b:str(a*b)),
+                         ('Найдите площадь треугольника с основанием {a} и высотой {b} см.',lambda a,b:str(a*b//2)),
+                         ('Чему равна сумма углов четырёхугольника?',lambda:str(360)),
+                         ('У параллелограмма основание {a} см и высота {b} см. Найдите площадь.',lambda a,b:str(a*b))]
+        else:
+            templates = [('Найдите площадь круга радиусом {a}. Ответ без π.',lambda a:str(a*a)),
+                         ('Чему равен квадрат гипотенузы с катетами {a} и {b}?',lambda a,b:str(a*a+b*b)),
+                         ('Найдите объём параллелепипеда с рёбрами {a},{b},2.',lambda a,b:str(2*a*b)),
+                         ('Найдите скалярное произведение ({a};1)·({b};1).',lambda a,b:str(a*b+1))]
+    elif topic == 'multiplication': templates = [
+        ('Сколько будет {a} × {b}?',lambda a,b:str(a*b)),
+        ('Разделите {product} на {a}.',lambda a,b:str(b)),
+        ('В {a} рядах по {b} мест. Сколько мест всего?',lambda a,b:str(a*b)),
+        ('Какое число умножили на {a}, если получили {product}?',lambda a,b:str(b))]
+    elif topic == 'word-problems': templates = [
+        ('У Лены {a} книг и {b} журналов. Сколько всего предметов?',lambda a,b:str(a+b)),
+        ('В магазине купили {a} тетрадей по {b} рублей. Сколько заплатили?',lambda a,b:str(a*b)),
+        ('Автобус ехал {b} часов со скоростью {a} км/ч. Найдите путь.',lambda a,b:str(a*b)),
+        ('Было {product} яблок. {a} съели. Сколько осталось?',lambda a,b:str(a*b-a))]
+    elif topic == 'integers': templates = [
+        ('Вычислите ({neg}) + {pos}.',lambda neg,pos:str(pos-neg)),
+        ('Вычислите {pos} − (−{neg}).',lambda neg,pos:str(pos+neg)),
+        ('Утром было −{neg}°C, потеплело на {pos}°C. Какова температура?',lambda neg,pos:str(pos-neg))]
+    elif topic == 'probability': templates = [
+        ('В коробке {a} красных и {b} синих фишек. Сколько всего?',lambda a,b:str(a+b)),
+        ('Какова вероятность орла при одном броске честной монеты?',lambda:'1/2'),
+        ('На кубике сколько чётных исходов?',lambda:'3'),
+        ('Из {total} карточек {a} красные. Какова вероятность взять красную?',lambda a,total:f'{a}/{total}')]
+    generated=[]
+    for template_index in range(count):
         _generated_question_number += 1
+        if templates:
+            template,calculate=templates[template_index%len(templates)]
+            a,b=random.randint(2,12),random.randint(2,12);c=random.randint(1,9);p=random.choice((10,20,25,50));x=random.randint(1,9)
+            template_vars={'a':a,'b':b,'c':c,'d':12,'p':p,'x':x,'product':a*b,
+                           'sum':a+b,'total':a+b,'neg':a,'pos':b,'even':2*a,
+                           'four':4*a,'hundred':4*a,'double':2*a,'den':4*a,
+                           'rhs':a*b+b,'r1':min(a,b),'other':max(a,b),
+                           'r2':a*b,'pvalue':p}
+            needed=inspect.signature(calculate).parameters
+            answer=str(calculate(**{name:template_vars[name] for name in needed}))
+            text=template.format(**template_vars)
+            try:
+                numeric_answer=int(answer)
+                wrong=[str(numeric_answer+1),str(numeric_answer-1),str(numeric_answer+2)]
+            except ValueError:
+                wrong=['1/3','1/4','3/4']
+            options=[answer]+wrong
+            random.shuffle(options)
+            generated.append({'id':f'gen-math-{school_class}-{_generated_question_number}','subject':'math','topic':topic,'classes':[school_class,school_class],'difficulty':level,'text':text,'options':options,'answer':answer,'explanation':f'Правильный ответ: {answer}.'})
+            continue
         if topic == 'fractions':
             if school_class <= 4:
                 whole = random.randrange(2, 10, 2)
@@ -616,7 +741,8 @@ def quiz():
     difficulty, difficulty_label = question_difficulty(school_class)
     if subject and topic:
         generate_topic_practice(subject, topic, school_class, count=15)
-    # Add subject-appropriate question forms plus deterministic numeric variants.
+    # Extend the starter bank with authored questions expanded into individual
+    # grade records and a reproducible bank of level-appropriate variants.
     extra_questions = list(authored_questions()) + list(numeric_questions())
     known_ids = {q['id'] for q in QUESTIONS}
     QUESTIONS.extend(q for q in extra_questions if q['id'] not in known_ids)
